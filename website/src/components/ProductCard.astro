@@ -1,0 +1,23 @@
+---
+import { isPlaceholder, type ProductRow } from '../lib/db';
+
+interface Props {
+  product: ProductRow;
+}
+
+const { product } = Astro.props;
+const buyable = !isPlaceholder(product.paylead_url);
+const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
+---
+<article class="card">
+  <h3>{product.title}</h3>
+  {product.blurb && <p class="muted">{product.blurb}</p>}
+  {price && <p class="price">{price}{product.key === 'inner_circle' ? ' / month' : ''}</p>}
+  <p class="small">
+    {buyable ? (
+      <a class="btn small" href={product.paylead_url!} target="_blank" rel="noopener">Buy on Paylead</a>
+    ) : (
+      <a class="btn small" href={`/products/${product.key}`}>View details</a>
+    )}
+  </p>
+</article>

@@ -1,0 +1,87 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { isPlaceholder, listModulesWithLessons, listProducts, listResources, listSchedule } from '../../lib/db';
+
+const actor = Astro.locals.user;
+if (!actor) return Astro.redirect('/login');
+if (actor.role !== 'super_admin' && actor.role !== 'staff_admin') return new Response('Forbidden', { status: 403 });
+
+const [products, modules, resources, schedule] = await Promise.all([
+  listProducts(false),
+  listModulesWithLessons(),
+  listResources(),
+  listSchedule(),
+]);
+---
+<Portal title="Content" kind="admin">
+  <p class="muted">
+    Content metadata lives in D1; files live in the private <code>FILES</code> R2 bucket. This page is
+    read-only in Phase 1 — use <code>db/seed.sql</code> or the Wrangler CLI to add rows, and upload files
+    to R2 with <code>wrangler r2 object put</code>.
+  </p>
+
+  <h2>Products</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Key</th><th>Title</th><th>Price</th><th>Paylead</th><th>File in R2</th></tr></thead>
+      <tbody>
+        {products.map((p) => (
+          <tr>
+            <td><code>{p.key}</code></td>
+            <td>{p.title}</td>
+            <td>{p.price_ghs ? `GH₵${p.price_ghs}` : '—'}</td>
+            <td>{isPlaceholder(p.paylead_url) ? <span class="badge pending">missing</span> : <span class="badge active">set</span>}</td>
+            <td>{p.r2_key ? <code>{p.r2_key}</code> : <span class="muted small">none</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="mt">Course ({modules.length} modules)</h2>
+  <div class="stack-list">
+    {modules.map((m) => (
+      <div class="card">
+        <h3>{m.title}</h3>
+        <p class="muted small">{m.summary || 'No summary'}</p>
+        <ul>
+          {m.lessons.map((l) => (
+            <li>{l.title} {l.video_url ? <span class="badge active">video</span> : <span class="badge pending">no video</span>}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <h2 class="mt">Resources ({resources.length})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Category</th><th>Link</th></tr></thead>
+      <tbody>
+        {resources.map((r) => (
+          <tr>
+            <td>{r.title}</td>
+            <td>{r.category || '—'}</td>
+            <td>{isPlaceholder(r.url) ? <span class="badge pending">missing</span> : <span class="badge active">set</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="mt">Schedule ({schedule.length})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Starts</th><th>Join link</th></tr></thead>
+      <tbody>
+        {schedule.map((s) => (
+          <tr>
+            <td>{s.title}</td>
+            <td>{s.starts_at ? new Date(s.starts_at * 1000).toISOString() : 'TBA'}</td>
+            <td>{isPlaceholder(s.join_url) ? <span class="badge pending">missing</span> : <span class="badge active">set</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Portal>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Product Vault — one more thing</title>
+<style>
+  :root{
+    --forest-ink:#061E1A; --deep-forest:#102D27; --canopy:#204338;
+    --muted-sage:#4B5E4F; --sage:#778D77; --pale-sage:#ACC4B9;
+    --gold:#CFB560; --gold-dark:#8A7333; --paper:#F0F1EE; --cream:#FBF8EB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);color:var(--forest-ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  header.bar{background:var(--forest-ink);color:var(--pale-sage);display:flex;justify-content:space-between;
+    align-items:center;gap:12px;padding:12px 20px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  header.bar .brand{color:var(--gold);font-weight:700;letter-spacing:2px}
+  main{max-width:720px;margin:0 auto;padding:34px 20px 60px}
+  .eyebrow{color:var(--gold-dark);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(26px,6vw,40px);
+    line-height:1.12;letter-spacing:-.01em;margin-bottom:14px}
+  h1 em{font-style:italic;color:var(--canopy)}
+  .lede{font-size:16.5px;color:var(--muted-sage);max-width:60ch;margin-bottom:8px}
+  .lede b{color:var(--forest-ink)}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;margin:24px 0}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  .item{background:var(--white,#fff);border:1px solid rgba(172,196,185,.7);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 14px}
+  .item .n{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);font-weight:700}
+  .item .t{font-family:Georgia,serif;font-size:16.5px;margin:2px 0 3px}
+  .item .p{font-size:13px;color:var(--muted-sage)}
+  .offer{margin-top:26px;background:var(--deep-forest);color:var(--paper);border-radius:14px;
+    padding:26px 22px;text-align:center;box-shadow:0 18px 50px rgba(6,30,26,.28)}
+  .offer .anchor{color:var(--pale-sage);font-size:14px}
+  .offer .anchor s{color:var(--sage)}
+  .offer .price{font-family:Georgia,serif;font-size:46px;color:var(--gold);line-height:1;margin:6px 0 4px}
+  .offer .price small{font-size:16px;color:var(--pale-sage);font-family:-apple-system,sans-serif}
+  .offer ul{list-style:none;text-align:left;max-width:430px;margin:16px auto 20px;font-size:14.5px;color:var(--paper)}
+  .offer li{padding:6px 0 6px 24px;position:relative;border-top:1px solid rgba(207,181,96,.18)}
+  .offer li:first-child{border-top:0}
+  .offer li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+  .btn{display:block;width:100%;text-align:center;background:var(--gold);color:#1a1407;font-weight:800;
+    font-size:17px;padding:16px 18px;border-radius:10px;text-decoration:none;margin-bottom:12px}
+  .btn:hover{background:#dbc473}
+  .decline{display:block;width:100%;text-align:center;background:transparent;border:1px solid rgba(172,196,185,.5);
+    color:var(--pale-sage);font-weight:600;font-size:14px;padding:12px 16px;border-radius:10px;text-decoration:none;margin-bottom:8px}
+  .decline:hover{border-color:var(--pale-sage)}
+  .skip{display:inline-block;color:var(--pale-sage);font-size:13px;text-decoration:underline;margin-top:4px}
+  .fine{margin-top:22px;font-size:12.5px;color:var(--muted-sage);text-align:center}
+  .guarantee{margin-top:8px;font-size:12px;color:var(--sage);text-align:center}
+  footer{max-width:720px;margin:0 auto;padding:0 20px 50px;font-size:12px;color:var(--sage);text-align:center}
+  .disc{margin-top:12px;font-size:11px;color:var(--sage);text-align:center}
+</style>
+</head>
+<body>
+<header class="bar"><span class="brand">G. ABOCHIE</span><span>Secure checkout · Paylead</span></header>
+<main>
+  <p class="eyebrow">Before you go</p>
+  <h1>Want five done-for-you products you can sell <em>this weekend</em>?</h1>
+  <p class="lede">You now have the map. <b>The Vault is the inventory</b> — five complete Ghanaian products, already written, that you can rebrand with your name and start selling in minutes.</p>
+
+  <div class="grid">
+    <div class="item"><div class="n">Resale GH₵50–100</div><div class="t">NSS &amp; Graduate Job Kit</div><div class="p">ATS CV + cover letters + 25 interview answers.</div></div>
+    <div class="item"><div class="n">Resale GH₵100–200</div><div class="t">Japa Travel Checklist</div><div class="p">Document checklists, SOP template, tracker.</div></div>
+    <div class="item"><div class="n">Resale GH₵80–150</div><div class="t">Ghanaian Meal-Prep &amp; Fitness</div><div class="p">Everyday foods, portions, 7-day plan, home workouts.</div></div>
+    <div class="item"><div class="n">Resale GH₵100</div><div class="t">Land &amp; Renting Safety</div><div class="p">Verification checklists + red flags before you pay.</div></div>
+    <div class="item"><div class="n">Resale GH₵100</div><div class="t">WhatsApp Sales Scripts</div><div class="p">Follow-ups, objections, broadcasts for vendors.</div></div>
+  </div>
+
+  <section class="offer">
+    <div class="anchor">Doing these yourself: <s>GH₵500+</s>. Today:</div>
+    <div class="price">GH₵200 <small>one-time</small></div>
+    <ul>
+      <li>All 5 complete, rebrand-able products</li>
+      <li>Add your name, logo, and price — sell as yours</li>
+      <li>Rebrand &amp; launch guide included</li>
+      <li>Instant digital download on Paylead</li>
+    </ul>
+    <a class="btn" href="[PAYLEAD_VAULT_LINK]">Yes — add The Product Vault for GH₵200</a>
+    <a class="decline" href="[PAYLEAD_DOWNSELL_LINK]">Not ready for all 5 — get the 3-product Starter Pack (GH₵75)</a>
+    <a class="skip" href="[CONTINUE_LINK]">No thanks, take me to my download</a>
+  </section>
+
+  <p class="fine">This is a separate add-on purchase — your guide is already secured. One-time price, no subscription.</p>
+  <p class="guarantee">Instant delivery · Delivered by G. Abochie · Questions? WhatsApp [YOUR WHATSAPP NUMBER]</p>
+  <p class="disc">Results depend on your own execution. Rebranding and resale are permitted under the included license terms.</p>
+</main>
+<footer>© G. Abochie. All Rights Reserved.</footer>
+</body>
+</html>

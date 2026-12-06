@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+
+const user = Astro.locals.user ?? null;
+const sent = Astro.url.searchParams.get('sent');
+const error = Astro.url.searchParams.get('error');
+const activate = Astro.url.searchParams.get('activate');
+const next = Astro.url.searchParams.get('next') || '/app';
+
+const errors: Record<string, string> = {
+  missing: 'That login link was incomplete. Request a new one.',
+  expired: 'That link expired or was already used. Request a new one.',
+};
+---
+<Base title="Log in · gh1m" user={user}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Member portal</p>
+      <h1>Log in</h1>
+      <p style="max-width:52ch">
+        Enter the email you used on Paylead. We'll send a one-time login link — no password to remember.
+      </p>
+
+      {sent && <div class="alert ok">Check your email for the login link. It expires in 15 minutes.</div>}
+      {activate && <div class="alert info">Your request is in. Log in with the link we sent to check your status.</div>}
+      {error && <div class="alert err">{errors[error] ?? 'Something went wrong. Try again.'}</div>}
+
+      {user ? (
+        <div class="card" style="max-width:440px">
+          <h3>You're logged in</h3>
+          <p class="muted small">Signed in as {user.email}</p>
+          <p>
+            <a class="btn small" href={user.role === 'member' ? '/app' : '/admin'}>
+              {user.role === 'member' ? 'Go to my portal' : 'Go to admin'}
+            </a>
+          </p>
+        </div>
+      ) : (
+        <form class="stack" method="post" action="/api/auth/request">
+          <input type="hidden" name="next" value={next} />
+          <div>
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <button class="btn" type="submit">Email me a login link</button>
+          <p class="small muted">
+            Bought something? <a href="/activate">Activate your access</a> first.
+          </p>
+        </form>
+      )}
+    </div>
+  </section>
+</Base>

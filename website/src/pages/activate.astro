@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { listProducts } from '../lib/db';
+
+const user = Astro.locals.user ?? null;
+const pending = Astro.url.searchParams.get('pending');
+const products = await listProducts();
+const preselect = Astro.url.searchParams.get('product') ?? '';
+---
+<Base title="Activate access · gh1m" user={user}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">After purchase</p>
+      <h1>Activate your access</h1>
+      <p style="max-width:58ch">
+        Paid on Paylead? Enter the <strong>same email</strong> you used at checkout and pick the product you bought.
+        We'll verify your email, then activate your access.
+      </p>
+
+      {pending && (
+        <div class="alert info">
+          Your account is pending approval. We check each purchase manually — you'll get access shortly.
+          Use the login link in your email to check back.
+        </div>
+      )}
+
+      {user && user.status === 'active' ? (
+        <div class="card" style="max-width:520px">
+          <h3>You're already active</h3>
+          <p class="muted small">Signed in as {user.email}. Head to your portal to see your products.</p>
+          <a class="btn small" href="/app">Open my portal</a>
+        </div>
+      ) : (
+        <form class="stack" method="post" action="/api/activate">
+          <div>
+            <label for="email">Email used at Paylead checkout</label>
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label for="product">What did you buy?</label>
+            <select id="product" name="product" required>
+              <option value="" disabled selected={!preselect}>Choose a product</option>
+              {products.map((p) => (
+                <option value={p.key} selected={p.key === preselect}>{p.title}</option>
+              ))}
+            </select>
+          </div>
+          <button class="btn" type="submit">Verify email &amp; request access</button>
+          <p class="small muted">
+            This starts email verification and a manual purchase check. Access is usually quick.
+          </p>
+        </form>
+      )}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,53 @@
+-- gh1m.gabochie.com — seed data (safe to re-run)
+-- Replace every [PLACEHOLDER] with your real Paylead links/details.
+-- Apply: npx wrangler d1 execute gh1m --remote --file=db/seed.sql
+
+-- ============ PRODUCTS (display + Paylead links) ============
+INSERT OR IGNORE INTO products (id,key,title,blurb,price_ghs,paylead_url,visible,position) VALUES
+ ('prod_guide','guide','The GH₵1,000,000 AI Digital Product Cheat Code',
+  '12-page playbook: the math, 10 niches, 3 AI prompts, first 10 sales on WhatsApp.',100,
+  '[PAYLEAD_GUIDE_URL]',1,1),
+ ('prod_toolkit','toolkit','50 Viral Hooks & GH₵1M Calculator Toolkit',
+  'Interactive GH₵1M Google Sheet + 50 viral TikTok/WhatsApp hooks.',150,
+  '[PAYLEAD_TOOLKIT_URL]',1,2),
+ ('prod_vault','vault','The Product Vault',
+  '5 complete, rebrand-able products you can sell this weekend.',200,
+  '[PAYLEAD_VAULT_URL]',1,3),
+ ('prod_method','method','The Method — AI Product Workshop',
+  '60-minute over-the-shoulder build: your first product, start to finish.',250,
+  '[PAYLEAD_METHOD_URL]',1,4),
+ ('prod_inner','inner_circle','The Inner Circle',
+  'Monthly ready-to-sell product pack + live Q&A. Cancel anytime.',40,
+  '[PAYLEAD_INNER_CIRCLE_URL]',1,5);
+
+-- ============ COURSE SHELL (fill video_url / body_md) ============
+INSERT OR IGNORE INTO modules (id,title,summary,position,visible) VALUES
+ ('mod_start','Start Here','How to use the portal and get your first result fast.',1,1),
+ ('mod_factory','The 3-Hour AI Product Factory','Pick a niche and build a product with AI.',2,1),
+ ('mod_sales','First 10 Sales','WhatsApp status + DM scripts, no paid ads.',3,1);
+
+INSERT OR IGNORE INTO lessons (id,module_id,title,position,video_url,body_md,visible) VALUES
+ ('les_welcome','mod_start','Welcome & quick start',1,NULL,'Start with Pages 5–9. Pick one niche and run the 3 prompts within 24 hours.',1),
+ ('les_prompt1','mod_factory','Prompt 1 — find painful problems',1,NULL,'[Paste the product-idea prompt here or embed the walkthrough video.]',1),
+ ('les_prompt2','mod_factory','Prompt 2 — write the product',2,NULL,'[Paste Prompt 2 / embed video.]',1),
+ ('les_first10','mod_sales','The first 10 sales script',1,NULL,'[Paste the 4-status WhatsApp sequence.]',1);
+
+-- ============ RESOURCES (affiliate + swipe) ============
+INSERT OR IGNORE INTO resources (id,title,category,url,visible,position) VALUES
+ ('res_affiliate','Join the Partner Team (50%) — Paylead','affiliate','[PAYLEAD_AFFILIATE_URL]',1,1),
+ ('res_swipe','Affiliate swipe & flyers','swipe','[GOOGLE_DRIVE_OR_R2_URL]',1,2),
+ ('res_guide_aff','Affiliate quick-start guide','affiliate','[YOUR_GUIDE_URL]',1,3);
+
+-- ============ SCHEDULE (fill dates) ============
+-- starts_at/ends_at are unix timestamps; replace 0 with real times.
+INSERT OR IGNORE INTO schedule (id,title,starts_at,ends_at,location,join_url,notes,visible) VALUES
+ ('sch_office','Weekly Office Hours',0,0,'WhatsApp / Zoom','[JOIN_URL]','Bring one question. First come, first served.',1);
+
+-- ============ SETTINGS ============
+INSERT OR IGNORE INTO settings (key,value) VALUES
+ ('site_title','gh1m.gabochie.com'),
+ ('brand_name','G. Abochie'),
+ ('support_whatsapp','[YOUR_WHATSAPP_NUMBER]'),
+ ('paylead_store_url','[PAYLEAD_STORE_URL]'),
+ ('affiliate_url','[PAYLEAD_AFFILIATE_URL]'),
+ ('welcome_message','Welcome in. Start with Pages 5–9 today.');

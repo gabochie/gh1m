@@ -1,0 +1,66 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { listGrantedProducts } from '../../lib/db';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+
+const items = await listGrantedProducts(user.id);
+const active = items.filter((i) => i.grant_status === 'active');
+const pending = items.filter((i) => i.grant_status === 'pending');
+const name = user.name || user.email.split('@')[0];
+---
+<Portal title={`Welcome, ${name}`} kind="member">
+  {pending.length > 0 && (
+    <div class="alert info">
+      You have {pending.length} product{pending.length > 1 ? 's' : ''} awaiting approval. We verify every
+      Paylead purchase manually — check back soon.
+    </div>
+  )}
+
+  <div class="grid">
+    <div class="card">
+      <h3>{active.length}</h3>
+      <p class="muted small">Active product{active.length === 1 ? '' : 's'}</p>
+    </div>
+    <div class="card">
+      <h3>{pending.length}</h3>
+      <p class="muted small">Awaiting approval</p>
+    </div>
+    <div class="card">
+      <h3>{user.status}</h3>
+      <p class="muted small">Account status</p>
+    </div>
+  </div>
+
+  <h2 class="mt">Your products</h2>
+  {items.length === 0 ? (
+    <p class="note">
+      Nothing here yet. If you've paid, <a href="/activate">activate your access</a> with your checkout email.
+    </p>
+  ) : (
+    <div class="stack-list">
+      {items.map((p) => (
+        <div class="card">
+          <h3>{p.title}</h3>
+          <p class="muted small">{p.blurb}</p>
+          <p>
+            {p.grant_status === 'active' ? (
+              p.r2_key ? (
+                <a class="btn small" href={`/api/download/${p.key}`}>Download PDF</a>
+              ) : (
+                <span class="badge active">Access active</span>
+              )
+            ) : (
+              <span class="badge pending">Pending approval</span>
+            )}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <p class="note mt">
+    New here? Start with <a href="/app/course">the course</a> and the <a href="/app/resources">resources</a>.
+  </p>
+</Portal>

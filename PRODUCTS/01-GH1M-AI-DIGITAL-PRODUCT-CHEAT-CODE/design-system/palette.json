@@ -1,0 +1,42 @@
+{
+  "name": "GH1M Cheat Code — Brand Palette (extracted from covers)",
+  "source": "/public/gh1m/1mcovers/*.jpg (9 generated covers/flyers)",
+  "method": "k-means clustering (k=8) over all cover pixels (Pillow, 62400 samples); roles assigned by senior design judgment; verify visually before production.",
+  "currency": "GHS (GH₵)",
+  "brand": { "name": "G. Abochie", "product": "The GH₵1,000,000 AI Digital Product Cheat Code", "market": "Ghana" },
+  "colors": {
+    "forest-ink":    { "hex": "#061E1A", "role": "Primary dark. Page background on cover/back, headings on light, body text.", "frequency_pct": 32.06 },
+    "deep-forest":   { "hex": "#102D27", "role": "Secondary dark. Panels, dark cards, inner-page dark accents.", "frequency_pct": 23.34 },
+    "canopy":        { "hex": "#204338", "role": "Tertiary green. Borders, fills, table header, subtle dark accents.", "frequency_pct": 15.24 },
+    "muted-sage":    { "hex": "#4B5E4F", "role": "Muted text on dark, captions, secondary borders.", "frequency_pct": 8.57 },
+    "sage":          { "hex": "#778D77", "role": "Secondary accent. Dividers, icons, eyebrow labels, keylines.", "frequency_pct": 5.48 },
+    "pale-sage":     { "hex": "#ACC4B9", "role": "Soft accent. Table zebra on dark, highlights, hairlines.", "frequency_pct": 4.15 },
+    "gold":          { "hex": "#CFB560", "role": "ACCENT / CTA. GH₵ numbers, 'CHEAT CODE', keylines, buttons, Ghana-gold.", "frequency_pct": 5.12, "variants": ["#D0B661", "#BAB47D", "#9F9061", "#8C8452"] },
+    "paper":         { "hex": "#F0F1EE", "role": "Light surface. Page background inner, card fills.", "frequency_pct": 6.05, "variants": ["#FBF8EB", "#FFFFFF", "#FEFEFE"] },
+    "cream-gold":    { "hex": "#FBF8EB", "role": "Warm cream. Flyer panels, accent blocks, highlight fills.", "aliases": ["#EFE7BE", "#F2EAC3", "#F7EECC", "#E8DDA7", "#EAE3C7", "#EBE9DF", "#D6D7AF"] },
+    "on-dark":       { "hex": "#F0F1EE", "role": "Text on dark backgrounds (off-white).", "variants": ["#FFFFFF"] },
+    "on-light":      { "hex": "#061E1A", "role": "Text on light backgrounds." },
+    "success":       { "hex": "#204338", "role": "Success / MoMo / checks (green)." },
+    "note":          { "hex": "#4B5E4F", "role": "Muted notes/captions." }
+  },
+  "k6_alt": { "comment": "coarser cluster", "colors": ["#07201B", "#13332B", "#314E43", "#BAB47D", "#697D65", "#E5EBE6"] },
+  "semantic": {
+    "background_dark": "#061E1A",
+    "background_light": "#F0F1EE",
+    "surface": "#FFFFFF",
+    "text_primary": "#061E1A",
+    "text_on_dark": "#F0F1EE",
+    "text_muted": "#4B5E4F",
+    "border": "#204338",
+    "accent": "#CFB560",
+    "accent_text_on_dark": "#CFB560",
+    "accent_text_on_light": "#8A7333",
+    "heading": "#061E1A"
+  },
+  "ghana_resonance": "Green + gold mirrors the Ghana flag (gold + green); no red in covers, so no red used.",
+  "notes": [
+    "Covers are AI-generated; extracted colors approximate; verify.",
+    "Gold accent reads well on dark forest; on light use darker gold #8A7333 for text contrast.",
+    "Paper/off-white + deep forest = premium, readable, mobile."
+  ]
+}

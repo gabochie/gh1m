@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { config, isPlaceholder } from '../lib/db';
+
+const affiliateUrl = config().PAYLEAD_AFFILIATE_URL ?? '';
+const live = !isPlaceholder(affiliateUrl);
+---
+<Base title="Affiliate · gh1m" description="Earn 50% referring the GH₵1M AI Digital Product Cheat Code.">
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Partner programme</p>
+      <h1>Earn 50% sharing what works</h1>
+      <p style="max-width:60ch">
+        If you know people who want to build a digital product, share your link. Paylead tracks the
+        referral and pays your commission. We give you the swipe files, flyers and scripts.
+      </p>
+
+      <div class="grid mt">
+        <div class="card">
+          <h3>50% commission</h3>
+          <p class="muted">On the guide and the product ladder, tracked by Paylead affiliate links.</p>
+        </div>
+        <div class="card">
+          <h3>Swipe included</h3>
+          <p class="muted">Ready-made WhatsApp messages, status ideas and flyers so you don't write from scratch.</p>
+        </div>
+        <div class="card">
+          <h3>Members get more</h3>
+          <p class="muted">Buyers unlock the partner resources inside the portal, including guides and templates.</p>
+        </div>
+      </div>
+
+      <div class="actions mt" style="display:flex;gap:12px;flex-wrap:wrap">
+        {live ? (
+          <a class="btn" href={affiliateUrl} target="_blank" rel="noopener">Join the partner team on Paylead</a>
+        ) : (
+          <span class="btn" aria-disabled="true">Affiliate link coming soon</span>
+        )}
+        <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">I already bought — get resources</a>
+      </div>
+
+      {!live && (
+        <p class="note mt">
+          Add your Paylead affiliate link to <code>PAYLEAD_AFFILIATE_URL</code> (env) before sharing this page.
+        </p>
+      )}
+    </div>
+  </section>
+</Base>

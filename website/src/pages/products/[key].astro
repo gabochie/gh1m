@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getProduct, isPlaceholder, listProducts } from '../../lib/db';
+
+const { key } = Astro.params;
+const product = key ? await getProduct(key) : null;
+if (!product) return Astro.redirect('/products');
+
+const buyable = !isPlaceholder(product.paylead_url);
+const others = (await listProducts()).filter((p) => p.key !== product.key);
+const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
+---
+<Base title={`${product.title} · gh1m`} description={product.blurb ?? undefined}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow"><a href="/products">Products</a> / {product.key}</p>
+      <h1>{product.title}</h1>
+      <p style="max-width:62ch">{product.blurb}</p>
+      {price && <p class="price" style="font-family:Marcellus,serif;font-size:2rem;color:var(--deep-forest)">{price}</p>}
+
+      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
+        {buyable ? (
+          <a class="btn" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely on Paylead</a>
+        ) : (
+          <span class="btn" aria-disabled="true">Paylead link coming soon</span>
+        )}
+        <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">Already bought? Activate</a>
+      </div>
+
+      {!buyable && (
+        <p class="note mt">
+          This product is being connected to Paylead. Add its link in <code>db/seed.sql</code> or the admin
+          settings before sharing this page.
+        </p>
+      )}
+
+      {others.length > 0 && (
+        <>
+          <h2 class="mt">You might also need</h2>
+          <div class="grid">
+            {others.map((p) => (
+              <article class="card">
+                <h3>{p.title}</h3>
+                <p class="muted small">{p.blurb}</p>
+                <p><a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href={`/products/${p.key}`}>View</a></p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

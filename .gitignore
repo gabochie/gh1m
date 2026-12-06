@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+website/node_modules/
+
+# Build output
+dist/
+website/dist/
+.astro/
+website/.astro/
+.wrangler/
+website/.wrangler/
+
+# Test output
+coverage/
+website/coverage/
+playwright-report/
+website/playwright-report/
+test-results/
+website/test-results/
+
+# Secrets & local env
+.dev.vars
+.env
+*.local
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db

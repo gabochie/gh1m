@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+
+const faqs = [
+  {
+    q: 'Is this a get-rich-quick scheme?',
+    a: 'No. It is a reverse-engineered math target with a practical plan. GH₵1,000,000 a year means about GH₵2,740 a day. We show you the maths and the work, not a promise.',
+  },
+  {
+    q: 'Do I need money for ads?',
+    a: 'Not to start. The first sales come from WhatsApp status and direct messages. Paid ads are optional later.',
+  },
+  {
+    q: 'How do I pay?',
+    a: 'On Paylead, using MTN, Telecel or AirtelTigo Mobile Money, or a card. Paylead handles the payment securely.',
+  },
+  {
+    q: 'When do I get access?',
+    a: 'After purchase, activate with the same email you used at checkout. We verify the payment and unlock your portal — usually quickly.',
+  },
+  {
+    q: 'Do I need AI experience?',
+    a: 'No. The prompts are copy-paste. If you can use WhatsApp, you can use the system.',
+  },
+  {
+    q: 'Can I resell the products?',
+    a: 'Yes — the Vault products are rebrand-able. Join the affiliate programme for 50% on referrals, and use the included products as your own.',
+  },
+  {
+    q: 'What if I get stuck?',
+    a: 'Use the support channel on the site and the weekly office hours listed in your portal.',
+  },
+];
+---
+<Base title="FAQ · gh1m" description="Frequently asked questions about the GH₵1M AI Digital Product Cheat Code.">
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">FAQ</p>
+      <h1>Questions, answered</h1>
+      <div class="stack-list mt">
+        {faqs.map((f) => (
+          <article class="card">
+            <h3>{f.q}</h3>
+            <p class="muted" style="margin:0">{f.a}</p>
+          </article>
+        ))}
+      </div>
+      <p class="note mt">
+        Still stuck? <a href="/contact">Contact us</a> or check <a href="/affiliate">the affiliate page</a>.
+      </p>
+    </div>
+  </section>
+</Base>

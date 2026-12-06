@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { listProducts, isPlaceholder } from '../lib/db';
+
+const products = await listProducts();
+const primary = products[0];
+const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.paylead_url : '/products';
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">G. Abochie · Ghana · MoMo · Free AI</p>
+      <h1>Reverse-engineer <span class="accent">GH₵1,000,000</span> in 1 year.</h1>
+      <p class="lede">
+        Not a get-rich scheme — a math problem with a plan. Build a digital product with free AI,
+        sell it on WhatsApp, and let the numbers do the rest.
+      </p>
+      <div class="actions">
+        <a class="btn" href={primaryHref} target={primary && !isPlaceholder(primary.paylead_url) ? '_blank' : undefined} rel="noopener">
+          Get the cheat code
+        </a>
+        <a class="btn ghost" href="/products">See all products</a>
+      </div>
+
+      <div class="math">
+        <div class="stat"><b>GH₵2,740</b>per day</div>
+        <div class="stat"><b>GH₵83,333</b>per month</div>
+        <div class="stat"><b>28 sales</b>a day at GH₵100</div>
+        <div class="stat"><b>0</b>cedis in ads to start</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">The offer</p>
+      <h2>Start with the 12-page cheat code</h2>
+      <p style="max-width:60ch">
+        The math, 10 proven niches, 3 copy-paste AI prompts, and the exact WhatsApp scripts
+        to get your first 10 sales. Written for Ghana — MoMo, WhatsApp status, no office.
+      </p>
+      <div class="grid mt">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Build once. Sell forever.</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1. Pick a painful problem</h3>
+          <p class="muted">Use the niche list and Prompt 1 to find something people already pay to fix.</p>
+        </div>
+        <div class="card">
+          <h3>2. Build with free AI</h3>
+          <p class="muted">Prompt 2 writes the product. You edit it into your voice in under 3 hours.</p>
+        </div>
+        <div class="card">
+          <h3>3. Sell on WhatsApp</h3>
+          <p class="muted">Use the 4-status sequence and DM scripts. Buyers pay on Paylead via MoMo or card.</p>
+        </div>
+      </div>
+      <p class="note mt">
+        Honest math: this is a reverse-engineered target, not a promise. Results depend on the work you put in.
+      </p>
+    </div>
+  </section>
+</Base>

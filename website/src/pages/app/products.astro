@@ -1,0 +1,44 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { listGrantedProducts } from '../../lib/db';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+
+const items = await listGrantedProducts(user.id);
+---
+<Portal title="My products" kind="member">
+  {items.length === 0 ? (
+    <p class="note">
+      No products yet. If you've paid, <a href="/activate">activate your access</a> with your checkout email.
+    </p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Status</th><th>File</th></tr>
+        </thead>
+        <tbody>
+          {items.map((p) => (
+            <tr>
+              <td>
+                <strong>{p.title}</strong><br />
+                <span class="muted small">{p.blurb}</span>
+              </td>
+              <td>
+                <span class="badge {p.grant_status}">{p.grant_status}</span>
+              </td>
+              <td>
+                {p.grant_status === 'active' && p.r2_key ? (
+                  <a class="btn small" href={`/api/download/${p.key}`}>Download</a>
+                ) : (
+                  <span class="muted small">Not available yet</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Portal>

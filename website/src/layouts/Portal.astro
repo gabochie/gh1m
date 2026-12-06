@@ -1,0 +1,56 @@
+---
+import Base from './Base.astro';
+import type { UserRow } from '../lib/db';
+
+interface Props {
+  title: string;
+  kind?: 'member' | 'admin';
+}
+
+const { title, kind = 'member' } = Astro.props;
+const user = (Astro.locals.user ?? null) as UserRow | null;
+
+const memberNav = [
+  { href: '/app', label: 'Dashboard' },
+  { href: '/app/products', label: 'My products' },
+  { href: '/app/course', label: 'Course' },
+  { href: '/app/schedule', label: 'Schedule' },
+  { href: '/app/resources', label: 'Resources' },
+  { href: '/app/account', label: 'Account' },
+];
+
+const adminNav = [
+  { href: '/admin', label: 'Overview' },
+  { href: '/admin/content', label: 'Content' },
+];
+
+const nav = kind === 'admin' ? adminNav : memberNav;
+const current = Astro.url.pathname;
+---
+<Base title={`${title} · gh1m`} user={user}>
+  <div class="portal">
+    <aside class="portal-nav">
+      <div class="who">
+        {user?.email}<br />
+        <span class="badge {user?.role === 'member' ? (user.status === 'active' ? 'active' : 'pending') : 'admin'}">
+          {user?.role === 'member' ? user?.status : user?.role}
+        </span>
+      </div>
+      {nav.map((item) => (
+        <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
+      ))}
+      {kind === 'member' && user && (user.role === 'super_admin' || user.role === 'staff_admin') && (
+        <a href="/admin">Admin</a>
+      )}
+      {kind === 'admin' && <a href="/app">Member view</a>}
+      <form method="post" action="/api/auth/logout">
+        <button class="link" type="submit">Log out</button>
+      </form>
+    </aside>
+
+    <section class="portal-main">
+      <h1>{title}</h1>
+      <slot />
+    </section>
+  </div>
+</Base>

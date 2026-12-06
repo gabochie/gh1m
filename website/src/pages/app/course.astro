@@ -1,0 +1,37 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { listModulesWithLessons } from '../../lib/db';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+
+const modules = await listModulesWithLessons();
+---
+<Portal title="Course" kind="member">
+  {modules.length === 0 ? (
+    <p class="note">Course modules are being added. Check back soon.</p>
+  ) : (
+    <div class="stack-list">
+      {modules.map((m) => (
+        <section class="card">
+          <h3>{m.title}</h3>
+          {m.summary && <p class="muted small">{m.summary}</p>}
+          <div class="stack-list">
+            {m.lessons.map((l) => (
+              <div>
+                <strong>{l.title}</strong>
+                {l.video_url ? (
+                  <p><a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href={l.video_url} target="_blank" rel="noopener">Watch lesson</a></p>
+                ) : l.body_md ? (
+                  <p class="muted small">{l.body_md}</p>
+                ) : (
+                  <p class="muted small">Notes coming soon.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+</Portal>

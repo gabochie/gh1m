@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { listProducts } from '../../lib/db';
+
+const products = await listProducts();
+---
+<Base title="Products · gh1m" description="The GH₵1,000,000 AI Digital Product Cheat Code and the full product ladder.">
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Products</p>
+      <h1>Pick your starting point</h1>
+      <p style="max-width:60ch">
+        Start with the guide, or go straight to a done-for-you bundle. Everything is delivered digitally
+        and paid securely on Paylead.
+      </p>
+      {products.length === 0 ? (
+        <p class="note">Products are being set up. Add them in <code>db/seed.sql</code> or the admin.</p>
+      ) : (
+        <div class="grid mt">
+          {products.map((product) => <ProductCard product={product} />)}
+        </div>
+      )}
+      <p class="note mt">
+        Already bought? <a href="/activate">Activate your access</a> with the same email you used on Paylead.
+      </p>
+    </div>
+  </section>
+</Base>

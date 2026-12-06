@@ -1,0 +1,139 @@
+@font-face { font-family: 'Marcellus'; src: url('../assets/fonts/Marcellus-Regular.ttf'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Playfair Display'; src: url('../assets/fonts/PlayfairDisplay.ttf'); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: 'Playfair Display'; src: url('../assets/fonts/PlayfairDisplay-Italic.ttf'); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: 'CediFallback'; src: url('../assets/fonts/CediFallback.ttf'); font-weight: 400 900; font-style: normal; }
+
+:root {
+  --forest-ink: #061E1A;
+  --deep-forest: #102D27;
+  --canopy: #204338;
+  --muted-sage: #4B5E4F;
+  --sage: #778D77;
+  --pale-sage: #ACC4B9;
+  --gold: #CFB560;
+  --gold-dark: #8A7333;
+  --paper: #F0F1EE;
+  --cream-gold: #FBF8EB;
+  --on-dark: #F0F1EE;
+  --white: #FFFFFF;
+  --body: 'Open Sans', 'CediFallback', sans-serif;
+  --display: 'Marcellus', 'Playfair Display', 'CediFallback', serif;
+  --quote: 'Playfair Display', 'Marcellus', 'CediFallback', serif;
+}
+
+@page {
+  size: A5 portrait;
+  margin: 15mm 14mm 16mm 14mm;
+  background: var(--paper);
+  @bottom-left { content: "The GH₵1,000,000 AI Digital Product Cheat Code · G. Abochie"; font-family: var(--body); font-size: 7pt; color: var(--muted-sage); }
+  @bottom-right { content: counter(page) " / 12"; font-family: var(--body); font-size: 7.5pt; color: var(--muted-sage); }
+}
+@page :first { margin: 0; background: var(--forest-ink); @bottom-left { content: ""; } @bottom-right { content: ""; } }
+@page back { margin: 0; background: var(--forest-ink); @bottom-left { content: ""; } @bottom-right { content: ""; } }
+
+* { box-sizing: border-box; }
+html { font-family: var(--body); color: var(--forest-ink); font-size: 10.5pt; line-height: 1.5; }
+body { margin: 0; }
+p { margin: 0 0 8pt; }
+strong { font-weight: 700; }
+em { font-style: italic; }
+
+.page { page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; }
+.page.inner { min-height: 100%; }
+
+/* cover */
+.cover { page: first; height: 210mm; width: 148mm; padding: 22mm 16mm; background: var(--forest-ink); color: var(--on-dark); display: flex; flex-direction: column; justify-content: space-between; }
+.cover .eyebrow { font-size: 8.5pt; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.cover h1 { font-family: var(--display); font-weight: 400; font-size: 27pt; line-height: 1.12; margin: 10pt 0 12pt; color: var(--on-dark); }
+.cover .sub { font-size: 11pt; line-height: 1.45; color: var(--pale-sage); max-width: 95%; }
+.cover .rule { height: 2px; background: var(--gold); width: 42mm; margin: 14pt 0; }
+.cover .by { font-size: 11pt; color: var(--on-dark); }
+.cover .by b { color: var(--gold); }
+.cover .foot { font-size: 8.5pt; color: var(--muted-sage); line-height: 1.4; }
+.cover .chip { display:inline-block; border:1px solid var(--gold); color: var(--gold); padding:3pt 8pt; border-radius:3pt; font-size:8pt; letter-spacing:1px; text-transform:uppercase; margin-top:10pt; }
+
+/* back cover */
+.back { page: back; height: 210mm; width: 148mm; padding: 22mm 16mm; background: var(--forest-ink); color: var(--on-dark); display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
+.back h2 { font-family: var(--display); font-weight: 400; font-size: 23pt; line-height: 1.15; color: var(--gold); margin: 0 0 12pt; }
+.back .steps { list-style: none; padding: 0; margin: 0 0 12pt; }
+.back .steps li { padding: 7pt 0 7pt 26pt; position: relative; border-top: 1px solid rgba(207,181,96,0.25); font-size: 10.5pt; color: var(--on-dark); }
+.back .steps li::before { content: attr(data-n); position: absolute; left: 0; top: 7pt; color: var(--gold); font-family: var(--display); font-size: 12pt; }
+.back .tools { font-size: 9.5pt; color: var(--pale-sage); line-height: 1.5; }
+.back .tools b { color: var(--on-dark); }
+.back .share { font-size: 9.5pt; color: var(--gold); margin-top: 8pt; }
+.back .copy { font-size: 8pt; color: var(--muted-sage); margin-top: 10pt; }
+.back .rule { height: 2px; background: var(--gold); width: 42mm; margin: 10pt 0; }
+
+/* inner pages */
+.kicker { font-size: 8pt; letter-spacing: 2px; text-transform: uppercase; color: var(--sage); font-weight: 700; margin-bottom: 4pt; }
+h1.page-title { font-family: var(--display); font-weight: 400; font-size: 18pt; line-height: 1.18; color: var(--forest-ink); margin: 0 0 8pt; }
+h2.section { font-family: var(--display); font-weight: 400; font-size: 13pt; color: var(--forest-ink); margin: 12pt 0 6pt; }
+h3 { font-family: var(--display); font-weight: 400; font-size: 11pt; color: var(--canopy); margin: 10pt 0 4pt; }
+.page-sub { font-size: 10.5pt; color: var(--muted-sage); margin-bottom: 8pt; }
+.title-rule { height: 2px; background: var(--gold); width: 30mm; margin: 0 0 10pt; }
+
+ul.clean { margin: 0 0 8pt; padding-left: 14pt; }
+ul.clean li { margin-bottom: 4pt; }
+ul.clean li::marker { color: var(--gold-dark); }
+ol.steps { margin: 0 0 8pt; padding-left: 16pt; }
+ol.steps li { margin-bottom: 5pt; }
+ol.steps li::marker { color: var(--gold-dark); font-weight: 700; }
+
+.niche { margin-bottom: 7pt; padding-left: 10pt; border-left: 3px solid var(--gold); }
+.niche .n { font-weight: 700; color: var(--forest-ink); }
+.niche .n .price { color: var(--gold-dark); font-weight: 700; }
+.niche .d { color: var(--muted-sage); font-size: 9.8pt; }
+
+.callout { background: var(--cream-gold); border-left: 3px solid var(--gold); padding: 9pt 11pt; margin: 9pt 0; border-radius: 0 4pt 4pt 0; }
+.callout.dark { background: var(--deep-forest); color: var(--on-dark); border-left-color: var(--gold); }
+.callout.dark .n, .callout.dark b { color: var(--on-dark); }
+.callout .lbl { font-size: 8pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; display: block; margin-bottom: 3pt; }
+.callout.dark .lbl { color: var(--gold); }
+
+.quote { font-family: var(--quote); font-style: italic; font-size: 11pt; color: var(--canopy); border-left: 3px solid var(--gold); padding: 4pt 0 4pt 12pt; margin: 8pt 0; background: var(--cream-gold); }
+.prompt { background: var(--cream-gold); border: 1px solid var(--pale-sage); border-left: 3px solid var(--gold); padding: 10pt 11pt; margin: 8pt 0; border-radius: 4pt; font-size: 10pt; line-height: 1.5; }
+.prompt .lbl { display:block; font-family: var(--body); font-size: 8pt; letter-spacing:1.5px; text-transform: uppercase; color: var(--gold-dark); font-weight:700; margin-bottom:4pt; }
+.ph { color: var(--gold-dark); font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.3pt; }
+th { background: var(--canopy); color: var(--on-dark); text-align: left; padding: 5pt 6pt; border: 1px solid var(--canopy); font-weight: 700; }
+td { padding: 5pt 6pt; border: 1px solid var(--pale-sage); vertical-align: top; }
+tr:nth-child(even) td { background: rgba(172,196,185,0.18); }
+td .num, .gold { color: var(--gold-dark); font-weight: 700; }
+.center { text-align: center; }
+
+.gold-big { font-family: var(--display); font-size: 15pt; color: var(--gold-dark); }
+.math-hero { text-align: center; background: var(--deep-forest); color: var(--on-dark); padding: 12pt; border-radius: 4pt; margin: 8pt 0; }
+.math-hero .eq { font-family: var(--display); font-size: 15pt; color: var(--gold); }
+.math-hero .res { font-size: 10pt; color: var(--pale-sage); margin-top: 4pt; }
+
+.checklist { background: var(--cream-gold); border:1px solid var(--pale-sage); border-radius:4pt; padding:9pt 11pt; margin:9pt 0; }
+.checklist .lbl { font-size:8pt; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold-dark); font-weight:700; display:block; margin-bottom:4pt;}
+.checklist ol { margin:0; padding-left:15pt; }
+
+.note { font-size: 8.5pt; color: var(--muted-sage); font-style: italic; }
+.keep { page-break-inside: avoid; break-inside: avoid; }
+
+.tight { font-size: 10pt; line-height: 1.45; }
+.tight p { margin-bottom: 6pt; }
+.tight h1.page-title { font-size: 16pt; margin-bottom: 6pt; }
+.tight .title-rule { margin-bottom: 7pt; }
+.tight .niche { margin-bottom: 5pt; padding-left: 8pt; }
+.tight .niche .d { font-size: 9.4pt; }
+.tight .callout { padding: 7pt 9pt; margin: 7pt 0; }
+.tight ul.clean { margin-bottom: 6pt; }
+.tight ul.clean li { margin-bottom: 3pt; }
+.tight .gold-big { font-size: 12.5pt; margin: 4pt 0 0; }
+
+/* ===== Browser (screen) preview only — does NOT affect the print/PDF output ===== */
+@media screen {
+  html { background: #0b1210; }
+  body { margin: 0; padding: 28px 14px 56px; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  .page { width: 148mm; min-height: 210mm; height: auto; padding: 15mm 14mm 16mm; background: var(--paper); color: var(--forest-ink); box-shadow: 0 14px 40px rgba(0,0,0,.55); border-radius: 3px; page-break-after: auto; break-after: auto; }
+  .page.cover, .page.back { height: 210mm; padding: 22mm 16mm; border-radius: 3px; }
+  .cover, .back { color: var(--on-dark); }
+  .page.inner { display: block; }
+  .page { position: relative; }
+  .page.inner::after { content: "The GH\20B5 1,000,000 AI Digital Product Cheat Code \00b7 G. Abochie"; position: absolute; left: 14mm; bottom: 7mm; font-size: 7pt; color: var(--muted-sage); font-family: var(--body); }
+}

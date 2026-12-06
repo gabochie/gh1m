@@ -1,0 +1,20 @@
+---
+import Portal from '../../layouts/Portal.astro';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+---
+<Portal title="Account" kind="member">
+  <div class="card" style="max-width:520px">
+    <h3>Profile</h3>
+    <p><strong>Email:</strong> {user.email}</p>
+    <p><strong>Role:</strong> {user.role}</p>
+    <p><strong>Status:</strong> <span class="badge {user.status}">{user.status}</span></p>
+    <p class="muted small">
+      Need to change your email or name? Contact support — we use the email you paid with to match purchases.
+    </p>
+    <form method="post" action="/api/auth/logout">
+      <button class="btn small dark" type="submit">Log out</button>
+    </form>
+  </div>
+</Portal>

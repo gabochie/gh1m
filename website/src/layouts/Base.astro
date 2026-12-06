@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import type { UserRow } from '../lib/db';
+
+interface Props {
+  title?: string;
+  description?: string;
+  user?: UserRow | null;
+}
+
+const {
+  title = 'gh1m — Reverse-Engineer GH₵1,000,000 in 1 Year',
+  description = 'The GH₵1,000,000 AI Digital Product Cheat Code by G. Abochie. Ghana · MoMo · Free AI · WhatsApp.',
+  user = Astro.locals.user ?? null,
+} = Astro.props;
+
+const isStaff = !!user && (user.role === 'super_admin' || user.role === 'staff_admin');
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">gh<span>1</span>m</a>
+      <nav>
+        <a href="/products">Products</a>
+        <a href="/affiliate">Affiliate</a>
+        <a href="/about">About</a>
+        {user ? (
+          <a class="btn small" href={isStaff ? '/admin' : '/app'}>{isStaff ? 'Admin' : 'My portal'}</a>
+        ) : (
+          <a class="btn small" href="/login">Log in</a>
+        )}
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <strong>gh1m</strong> · G. Abochie · Ghana<br />
+          <span class="small">Reverse-engineered target, not a guarantee. Sold securely via Paylead.</span>
+        </div>
+        <div class="small">
+          <a href="/products">Products</a> · <a href="/affiliate">Affiliate</a> ·
+          <a href="/about">About</a> · <a href="/login">Log in</a><br />
+          © {year} G. Abochie. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

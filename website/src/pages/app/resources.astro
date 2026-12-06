@@ -1,0 +1,28 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { isPlaceholder, listResources } from '../../lib/db';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+
+const rows = await listResources();
+---
+<Portal title="Resources" kind="member">
+  {rows.length === 0 ? (
+    <p class="note">Resources are being added. Check back soon.</p>
+  ) : (
+    <div class="stack-list">
+      {rows.map((r) => (
+        <div class="card">
+          <h3>{r.title}</h3>
+          <p class="muted small">{r.category || 'resource'}</p>
+          {r.url && !isPlaceholder(r.url) ? (
+            <a class="btn small" href={r.url} target="_blank" rel="noopener">Open</a>
+          ) : (
+            <span class="muted small">Link coming soon</span>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</Portal>

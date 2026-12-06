@@ -1,0 +1,36 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { listSchedule } from '../../lib/db';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+
+const rows = await listSchedule();
+function fmt(sec: number | null): string {
+  if (!sec) return 'Time to be announced';
+  return new Date(sec * 1000).toLocaleString('en-GH', {
+    timeZone: 'Africa/Accra',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+---
+<Portal title="Schedule" kind="member">
+  {rows.length === 0 ? (
+    <p class="note">No sessions scheduled yet. Watch this page and your email.</p>
+  ) : (
+    <div class="stack-list">
+      {rows.map((s) => (
+        <div class="card">
+          <h3>{s.title}</h3>
+          <p class="muted small">{fmt(s.starts_at)} · {s.location || 'Online'}</p>
+          {s.notes && <p class="small">{s.notes}</p>}
+          {s.join_url && <a class="btn small" href={s.join_url} target="_blank" rel="noopener">Join</a>}
+        </div>
+      ))}
+    </div>
+  )}
+</Portal>
