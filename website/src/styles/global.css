@@ -85,7 +85,7 @@ main { min-height: 60vh; }
   border-radius: 999px;
   border: 1px solid var(--gold);
   background: var(--gold);
-  color: var(--forest-ink);
+  color: var(--deep-forest);
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
