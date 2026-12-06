@@ -51,13 +51,13 @@ jobs:
           workingDirectory: website
           command: d1 migrations apply gh1m --remote
 
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: website
-          command: pages deploy dist --project-name=gh1m --branch=main
+          command: deploy --config dist/server/wrangler.json
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
