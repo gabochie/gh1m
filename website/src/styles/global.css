@@ -42,7 +42,14 @@ h3 { font-size: 1.2rem; }
 
 p { margin: 0 0 1rem; }
 
-a { color: var(--canopy); }
+a { color: var(--canopy); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.btn, .btn:hover, .btn:focus { text-decoration: none; }
+.btn small, .btn .small { text-decoration: none; }
+.bottom-nav-item, .bottom-nav-item:hover { text-decoration: none; }
+.brand, .brand:hover { text-decoration: none; }
+.site-header nav a, .site-header nav a:hover { text-decoration: none; }
+a[aria-current="page"] { text-decoration: none; }
 
 main { min-height: 60vh; }
 
@@ -179,8 +186,8 @@ tr:last-child td { border-bottom: 0; }
   padding: 46px 20px 34px;
   font-size: 0.9rem;
 }
-.site-footer a { color: var(--gold); }
-.site-footer a:hover { color: var(--cream-gold); }
+.site-footer a { color: var(--gold); text-decoration: none; }
+.site-footer a:hover { color: var(--cream-gold); text-decoration: none; }
 .site-footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 .site-footer a[aria-current="page"] { color: var(--cream-gold); font-weight: 600; }
 
