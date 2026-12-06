@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "gh1m",
-      "database_id": "REPLACE_WITH_YOUR_D1_ID",
+      "database_id": "0581b8b4-8e7a-467a-8def-757d3e9e5819",
       "migrations_dir": "db/migrations"
     }
   ],
