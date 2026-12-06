@@ -4,39 +4,53 @@ import Base from '../layouts/Base.astro';
 const faqs = [
   {
     q: 'Is this a get-rich-quick scheme?',
-    a: 'No. It is a reverse-engineered math target with a practical plan. GH₵1,000,000 a year means about GH₵2,740 a day. We show you the maths and the work, not a promise.',
+    a: 'No. GH₵1,000,000 is a reverse-engineered math target with a practical plan. GH₵1,000,000 a year is about GH₵2,740 a day. We show you the maths and the work — not a promise, and no income is guaranteed.',
+  },
+  {
+    q: 'What do I actually get?',
+    a: 'A 12-page cheat code (the math, niches, copy-paste AI prompts, WhatsApp scripts), plus a ladder: a calculator toolkit, a rebrandable product vault, a hands-on workshop, and a monthly Inner Circle. Everything digital, delivered to your portal.',
   },
   {
     q: 'Do I need money for ads?',
-    a: 'Not to start. The first sales come from WhatsApp status and direct messages. Paid ads are optional later.',
+    a: 'Not to start. The first sales come from WhatsApp status and direct messages to people who already know you. Paid ads are optional later.',
+  },
+  {
+    q: 'Do I need AI experience or to code?',
+    a: 'No. The AI prompts are copy-paste; you edit into your own voice. No code. If you can use WhatsApp, you can use this.',
   },
   {
     q: 'How do I pay?',
-    a: 'On Paylead, using MTN, Telecel or AirtelTigo Mobile Money, or a card. Paylead handles the payment securely.',
+    a: 'On Paylead — MTN, Telecel or AirtelTigo Mobile Money, or a card. Secure. We never see your card details.',
   },
   {
     q: 'When do I get access?',
-    a: 'After purchase, activate with the same email you used at checkout. We verify the payment and unlock your portal — usually quickly.',
+    a: 'After purchase, activate with the same email you used at checkout. We verify and unlock your portal. Log in with a one-time email link — no password.',
   },
   {
-    q: 'Do I need AI experience?',
-    a: 'No. The prompts are copy-paste. If you can use WhatsApp, you can use the system.',
+    q: 'Paid but can’t get in?',
+    a: 'Use /activate with your checkout email and product. If it’s pending, we check each purchase manually. Contact us.',
   },
   {
     q: 'Can I resell the products?',
-    a: 'Yes — the Vault products are rebrand-able. Join the affiliate programme for 50% on referrals, and use the included products as your own.',
+    a: 'The rebrandable products can be sold under your own brand as your output. You can’t resell the original files as-is. See terms. Also join the affiliate programme for 50% commission on referrals.',
+  },
+  {
+    q: 'Can I use AI to build my product?',
+    a: 'Yes — that’s the point. Use any AI tool with the prompts. You’re responsible for checking accuracy, originality and legality of what you generate before selling it.',
   },
   {
     q: 'What if I get stuck?',
-    a: 'Use the support channel on the site and the weekly office hours listed in your portal.',
+    a: 'Contact & support in the footer, or email gh1m@gabochie.com. Login issues can be resolved with Activate access. See /faq and /contact.',
   },
 ];
 ---
+
 <Base title="FAQ · gh1m" description="Frequently asked questions about the GH₵1M AI Digital Product Cheat Code.">
   <section class="section">
     <div class="wrap">
       <p class="eyebrow">FAQ</p>
-      <h1>Questions, answered</h1>
+      <h1>Questions, answered.</h1>
+      <p class="muted" style="max-width:58ch;margin-top:0">Honest answers. No hype. If it’s not here, just ask.</p>
       <div class="stack-list mt">
         {faqs.map((f) => (
           <article class="card">
@@ -46,7 +60,10 @@ const faqs = [
         ))}
       </div>
       <p class="note mt">
-        Still stuck? <a href="/contact">Contact us</a> or check <a href="/affiliate">the affiliate page</a>.
+        Still stuck? <a href="/contact">Contact us</a> ·
+        <a href="/affiliate">Affiliate</a> ·
+        <a href="/refunds">Refunds</a> ·
+        <a href="/disclaimer">No guarantee</a>
       </p>
     </div>
   </section>

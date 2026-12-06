@@ -6,36 +6,41 @@ const whatsapp = config().SUPPORT_WHATSAPP ?? '';
 const hasWhatsapp = !isPlaceholder(whatsapp);
 const waHref = hasWhatsapp ? `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}` : '';
 ---
+
 <Base title="Contact · gh1m">
   <section class="section">
     <div class="wrap">
       <p class="eyebrow">Support</p>
-      <h1>Talk to us</h1>
+      <h1>We're here to help.</h1>
       <p style="max-width:56ch">
-        Questions about a product, access, or affiliate payouts? Reach out — we answer on WhatsApp first.
+        Bought something, can't get in, or stuck on your first sale? Real human help.
+        {hasWhatsapp ? ' We answer on WhatsApp first.' : ' We reply by email.'}
       </p>
 
       <div class="grid mt">
-        <div class="card">
-          <h3>WhatsApp</h3>
-          <p class="muted">Fastest for access issues and quick questions.</p>
-          {hasWhatsapp ? (
-            <a class="btn small" href={waHref} target="_blank" rel="noopener">Message on WhatsApp</a>
-          ) : (
-            <p class="small note">Add <code>SUPPORT_WHATSAPP</code> in your environment to enable this button.</p>
-          )}
-        </div>
+        {hasWhatsapp && (
+          <div class="card">
+            <h3>WhatsApp</h3>
+            <p class="muted">Fastest for access issues and quick questions.</p>
+            <p><a class="btn small" href={waHref} target="_blank" rel="noopener">Message on WhatsApp</a></p>
+          </div>
+        )}
         <div class="card">
           <h3>Email</h3>
-          <p class="muted">For receipts, partnerships, and anything formal.</p>
-          <p><a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="mailto:hello@gabochie.com">hello@gabochie.com</a></p>
+          <p class="muted">Receipts, partnerships, refunds, anything formal.</p>
+          <p><a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="mailto:gh1m@gabochie.com?subject=gh1m%20hello">gh1m@gabochie.com</a></p>
         </div>
         <div class="card">
-          <h3>Access help</h3>
-          <p class="muted">Already paid but can't get in? Activate with your checkout email.</p>
+          <h3>Paid but can't get in?</h3>
+          <p class="muted">Activate with the same email you used at Paylead checkout.</p>
           <p><a class="btn small" href="/activate">Activate access</a></p>
         </div>
       </div>
+
+      <p class="note mt">
+        No guarantee of income; no professional advice. Refunds follow our <a href="/refunds">policy</a>.
+        Need legal? <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>.
+      </p>
     </div>
   </section>
 </Base>

@@ -10,6 +10,7 @@ const buyable = !isPlaceholder(product.paylead_url);
 const others = (await listProducts()).filter((p) => p.key !== product.key);
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 ---
+
 <Base title={`${product.title} · gh1m`} description={product.blurb ?? undefined}>
   <section class="section">
     <div class="wrap">
@@ -27,6 +28,11 @@ const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
         <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">Already bought? Activate</a>
       </div>
 
+      <p class="note mt">
+        Digital delivery. Secure checkout on Paylead (MoMo or card). <strong>No income or results are guaranteed.</strong>
+        See our <a href="/refunds">refunds policy</a> and <a href="/disclaimer">disclaimer</a>.
+      </p>
+
       {!buyable && (
         <p class="note mt">
           This product is being connected to Paylead. Add its link in <code>db/seed.sql</code> or the admin
@@ -36,7 +42,8 @@ const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 
       {others.length > 0 && (
         <>
-          <h2 class="mt">You might also need</h2>
+          <h2 class="mt">Keep the momentum</h2>
+          <p class="muted small" style="margin-top:0">The ladder: start small, then add what you need.</p>
           <div class="grid">
             {others.map((p) => (
               <article class="card">

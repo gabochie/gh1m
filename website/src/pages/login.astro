@@ -12,13 +12,14 @@ const errors: Record<string, string> = {
   expired: 'That link expired or was already used. Request a new one.',
 };
 ---
+
 <Base title="Log in · gh1m" user={user}>
   <section class="section">
     <div class="wrap">
       <p class="eyebrow">Member portal</p>
-      <h1>Log in</h1>
+      <h1>Log in. No password.</h1>
       <p style="max-width:52ch">
-        Enter the email you used on Paylead. We'll send a one-time login link — no password to remember.
+        Enter the email you used on Paylead. We send a one-time login link. Click it and you're in.
       </p>
 
       {sent && <div class="alert ok">Check your email for the login link. It expires in 15 minutes.</div>}
@@ -44,10 +45,14 @@ const errors: Record<string, string> = {
           </div>
           <button class="btn" type="submit">Email me a login link</button>
           <p class="small muted">
-            Bought something? <a href="/activate">Activate your access</a> first.
+            Bought something? <a href="/activate">Activate your access</a> first. Then log in.
           </p>
         </form>
       )}
+
+      <p class="note mt">
+        No spam. One-time link. <a href="/privacy">Privacy</a>. Having trouble? <a href="/contact">Contact</a>.
+      </p>
     </div>
   </section>
 </Base>

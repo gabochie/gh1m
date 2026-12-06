@@ -5,28 +5,29 @@ import { config, isPlaceholder } from '../lib/db';
 const affiliateUrl = config().PAYLEAD_AFFILIATE_URL ?? '';
 const live = !isPlaceholder(affiliateUrl);
 ---
+
 <Base title="Affiliate · gh1m" description="Earn 50% referring the GH₵1M AI Digital Product Cheat Code.">
   <section class="section">
     <div class="wrap">
       <p class="eyebrow">Partner programme</p>
-      <h1>Earn 50% sharing what works</h1>
+      <h1>Earn 50% sharing what already works.</h1>
       <p style="max-width:60ch">
-        If you know people who want to build a digital product, share your link. Paylead tracks the
-        referral and pays your commission. We give you the swipe files, flyers and scripts.
+        You already talk to people who want to sell on WhatsApp. Share your link — Paylead tracks the
+        referral and pays your commission. You keep your resources; we give you the swipe to sell faster.
       </p>
 
       <div class="grid mt">
         <div class="card">
           <h3>50% commission</h3>
-          <p class="muted">On the guide and the product ladder, tracked by Paylead affiliate links.</p>
+          <p class="muted">On the guide and the product ladder, tracked by Paylead affiliate links. No sale, no commission.</p>
         </div>
         <div class="card">
           <h3>Swipe included</h3>
           <p class="muted">Ready-made WhatsApp messages, status ideas and flyers so you don't write from scratch.</p>
         </div>
         <div class="card">
-          <h3>Members get more</h3>
-          <p class="muted">Buyers unlock the partner resources inside the portal, including guides and templates.</p>
+          <h3>You sell it too</h3>
+          <p class="muted">Rebrandable products you can sell yourself <em>and</em> refer others to. Buyers unlock partner resources in the portal.</p>
         </div>
       </div>
 
@@ -38,6 +39,11 @@ const live = !isPlaceholder(affiliateUrl);
         )}
         <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">I already bought — get resources</a>
       </div>
+
+      <p class="note mt">
+        Commission rates, tracking and payout are administered by Paylead under our <a href="/affiliate-terms">affiliate terms</a>.
+        No income is guaranteed; no self-referral. Honest marketing only.
+      </p>
 
       {!live && (
         <p class="note mt">

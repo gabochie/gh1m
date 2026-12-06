@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  description?: string;
+  updated?: string;
+}
+
+const { title, heading, description, updated = '6 December 2026' } = Astro.props;
+---
+
+<Base title={`${title} · gh1m`} description={description ?? title}>
+  <section class="section">
+    <div class="wrap prose legal">
+      <h1>{heading}</h1>
+      <p class="legal-meta">
+        Last updated: {updated} · Applies to <a href="https://gh1m.gabochie.com">gh1m.gabochie.com</a> ·
+        Questions: <a href="mailto:gh1m@gabochie.com">gh1m@gabochie.com</a>
+      </p>
+      <slot />
+      <hr class="legal-rule" />
+      <nav class="legal-see" aria-label="Other legal pages">
+        <strong>See also:</strong>
+        <a href="/privacy">Privacy policy</a> ·
+        <a href="/terms">Terms of service</a> ·
+        <a href="/refunds">Refunds &amp; cancellation</a> ·
+        <a href="/disclaimer">Disclaimer</a> ·
+        <a href="/cookies">Cookie notice</a> ·
+        <a href="/affiliate-terms">Affiliate terms</a> ·
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </section>
+</Base>

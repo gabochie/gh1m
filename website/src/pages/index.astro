@@ -7,21 +7,28 @@ const products = await listProducts();
 const primary = products[0];
 const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.paylead_url : '/products';
 ---
+
 <Base>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">G. Abochie · Ghana · MoMo · Free AI</p>
-      <h1>Reverse-engineer <span class="accent">GH₵1,000,000</span> in 1 year.</h1>
+      <p class="eyebrow">G. Abochie · Ghana · WhatsApp · No paid ads to start</p>
+      <h1>Reverse-engineer <span class="accent">GH₵1,000,000</span> in one year.</h1>
       <p class="lede">
-        Not a get-rich scheme — a math problem with a plan. Build a digital product with free AI,
-        sell it on WhatsApp, and let the numbers do the rest.
+        Not a get-rich scheme. A clear target broken into a daily number you can actually work toward.
+        Build one sellable digital product with free AI, sell it on WhatsApp, and let the math run —
+        no office, no stock, no ads budget to start.
       </p>
       <div class="actions">
         <a class="btn" href={primaryHref} target={primary && !isPlaceholder(primary.paylead_url) ? '_blank' : undefined} rel="noopener">
-          Get the cheat code
+          Get The Cheat Code
         </a>
         <a class="btn ghost" href="/products">See all products</a>
       </div>
+
+      <p class="note mt">
+        Honest math: <strong>GH₵1,000,000 is a reverse-engineered target, not a promise.</strong>
+        The numbers below show what the target implies; results depend entirely on the work you put in.
+      </p>
 
       <div class="math">
         <div class="stat"><b>GH₵2,740</b>per day</div>
@@ -37,8 +44,8 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
       <p class="eyebrow">The offer</p>
       <h2>Start with the 12-page cheat code</h2>
       <p style="max-width:60ch">
-        The math, 10 proven niches, 3 copy-paste AI prompts, and the exact WhatsApp scripts
-        to get your first 10 sales. Written for Ghana — MoMo, WhatsApp status, no office.
+        The math, the niches, copy-paste AI prompts, and WhatsApp scripts to make your first sales —
+        written for Ghana. MoMo or card checkout on Paylead. You keep what you build.
       </p>
       <div class="grid mt">
         {products.map((product) => <ProductCard product={product} />)}
@@ -53,20 +60,32 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
       <div class="grid">
         <div class="card">
           <h3>1. Pick a painful problem</h3>
-          <p class="muted">Use the niche list and Prompt 1 to find something people already pay to fix.</p>
+          <p class="muted">Use the niche list and the first prompt to find something people already pay to fix. Specific beats broad.</p>
         </div>
         <div class="card">
           <h3>2. Build with free AI</h3>
-          <p class="muted">Prompt 2 writes the product. You edit it into your voice in under 3 hours.</p>
+          <p class="muted">The prompts produce a first draft. You edit it into your voice. No designer, no coder, no cost.</p>
         </div>
         <div class="card">
           <h3>3. Sell on WhatsApp</h3>
-          <p class="muted">Use the 4-status sequence and DM scripts. Buyers pay on Paylead via MoMo or card.</p>
+          <p class="muted">Use the status sequence and DM scripts. Buyers pay on Paylead via MoMo or card. Repeatable, from your phone.</p>
         </div>
       </div>
-      <p class="note mt">
-        Honest math: this is a reverse-engineered target, not a promise. Results depend on the work you put in.
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="text-align:center; max-width:640px">
+      <p class="eyebrow">Start now</p>
+      <h2>Stop renting income. Build an asset.</h2>
+      <p class="muted">
+        The target is yours to hit or miss — honestly. One sellable product, your words, your phone. No guarantee. Real work.
       </p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn" href={primaryHref} target={primary && !isPlaceholder(primary.paylead_url) ? '_blank' : undefined} rel="noopener">Get The Cheat Code</a>
+        <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/products">See all products</a>
+      </div>
+      <p class="note mt">Not ready? <a href="/faq">Read the FAQ</a> · <a href="/affiliate">Earn 50% affiliate</a></p>
     </div>
   </section>
 </Base>

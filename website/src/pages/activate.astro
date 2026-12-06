@@ -7,14 +7,15 @@ const pending = Astro.url.searchParams.get('pending');
 const products = await listProducts();
 const preselect = Astro.url.searchParams.get('product') ?? '';
 ---
+
 <Base title="Activate access · gh1m" user={user}>
   <section class="section">
     <div class="wrap">
       <p class="eyebrow">After purchase</p>
-      <h1>Activate your access</h1>
+      <h1>You paid. Let's unlock it.</h1>
       <p style="max-width:58ch">
-        Paid on Paylead? Enter the <strong>same email</strong> you used at checkout and pick the product you bought.
-        We'll verify your email, then activate your access.
+        Enter the <strong>same email</strong> you used at Paylead checkout and pick what you bought.
+        We verify, then activate your access. No password — a one-time login link follows.
       </p>
 
       {pending && (
@@ -47,10 +48,15 @@ const preselect = Astro.url.searchParams.get('product') ?? '';
           </div>
           <button class="btn" type="submit">Verify email &amp; request access</button>
           <p class="small muted">
-            This starts email verification and a manual purchase check. Access is usually quick.
+            Starts email verification and a manual purchase check. Access is usually quick.
+            Nothing to type but your email. <a href="/contact">Need help?</a>
           </p>
         </form>
       )}
+
+      <p class="note mt">
+        Paid nothing yet? <a href="/products">See products</a>. Wrong email? <a href="mailto:gh1m@gabochie.com">Contact us</a>.
+      </p>
     </div>
   </section>
 </Base>

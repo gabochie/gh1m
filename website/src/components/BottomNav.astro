@@ -1,0 +1,69 @@
+---
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const user = Astro.locals.user ?? null;
+
+/* App-style bar on public pages; portal/admin/login keep their own navigation. */
+const hidden =
+  path.startsWith('/app') ||
+  path.startsWith('/admin') ||
+  path.startsWith('/api') ||
+  path === '/login' ||
+  path.startsWith('/offline') ||
+  path.startsWith('/404');
+
+const current = path;
+const isCurrent = (href: string) => current === href;
+const portalHref = user ? '/app' : '/login';
+const portalLabel = user ? 'Portal' : 'Log in';
+
+const tabs = [
+  { href: '/', label: 'Home', key: 'home' },
+  { href: '/products', label: 'Products', key: 'products' },
+  { href: '/affiliate', label: 'Affiliate', key: 'affiliate' },
+  { href: portalHref, label: portalLabel, key: 'portal' },
+];
+---
+
+{!hidden && (
+<nav class="bottom-nav" aria-label="Primary">
+  {tabs.map((t) => (
+    <a
+      href={t.href}
+      class="bottom-nav-item"
+      aria-current={(t.key === 'portal' ? current === '/app' || current === '/login' : isCurrent(t.href)) ? 'page' : undefined}
+      aria-label={t.label}
+      title={t.label}
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        {t.key === 'home' && (
+          <>
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+          </>
+        )}
+        {t.key === 'products' && (
+          <>
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </>
+        )}
+        {t.key === 'affiliate' && (
+          <>
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+          </>
+        )}
+        {t.key === 'portal' && (
+          <>
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M5 20a7 7 0 0 1 14 0" />
+          </>
+        )}
+      </svg>
+      <span class="bottom-nav-label">{t.label}</span>
+    </a>
+  ))}
+</nav>
+)}

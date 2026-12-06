@@ -1,0 +1,99 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+---
+
+<LegalPage
+  title="Cookie notice"
+  heading="Cookie &amp; local-storage notice"
+  description="Exactly what gh1m stores in your browser, why, and for how long."
+>
+  <p>
+    This notice explains what <strong>gh1m</strong> stores in your browser. It complements our
+    <a href="/privacy">Privacy Policy</a>.
+  </p>
+
+  <div class="note">
+    <strong>Short version.</strong>
+    We use <strong>one essential cookie</strong> to keep you logged in. We do <strong>not</strong> use advertising,
+    analytics, tracking or marketing cookies, and no third-party trackers. Your browser stores a small amount of
+    local data (e.g. “dismissed” flags) that never leaves your device.
+  </div>
+
+  <h2>1. What is a cookie?</h2>
+  <p>
+    A cookie is a small text file a site asks your browser to store. <strong>Local storage</strong> is similar browser
+    storage that stays until removed. <strong>Service-worker cache</strong> stores files so the app works offline.
+    None of these are used by us to track you across other websites.
+  </p>
+
+  <h2>2. The cookie we set</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Purpose</th><th>Type</th><th>Duration</th><th>Who sets it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>gh1m_session</code></td>
+        <td>Keep you signed in to the member portal. Contains a random session token; the token is stored server-side in our database and is useless once logged out or expired. <strong>Essential</strong>.</td>
+        <td>Strictly necessary</td>
+        <td>30 days, or until you log out</td>
+        <td>gh1m (first-party)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>Attributes:</strong> <code>HttpOnly</code>, <code>Secure</code> (production), <code>SameSite=Lax</code>, <code>Path=/</code>. JavaScript on the page cannot read it.</p>
+
+  <h2>3. Local storage</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Purpose</th><th>Duration</th></tr></thead>
+    <tbody>
+      <tr><td><code>gh1m:install-dismissed</code></td><td>Remembers you dismissed the “install app” prompt. Not sent to us.</td><td>Until you clear site data</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Service worker &amp; offline cache</h2>
+  <ul>
+    <li>A first-party service worker registers only on the production site and caches static assets (CSS, JS, images, icons) and a public offline page.</li>
+    <li>Cache name: <code>gh1m-v1</code>. Cache storage is local to your browser.</li>
+    <li><strong>Private pages and API responses under <code>/app</code>, <code>/admin</code> and <code>/api</code> are never cached</strong>, and signed-in HTML is not cached.</li>
+    <li>Removing it: unregister the service worker or clear site data in your browser.</li>
+  </ul>
+
+  <h2>5. Cookies and data we do <em>not</em> use</h2>
+  <ul>
+    <li>No advertising or marketing cookies; no retargeting; no cross-site tracking; no “third-party” cookies from us.</li>
+    <li>No web analytics or telemetry added by us. (Astro’s local development shows a “Astro collects anonymous usage data” notice in your terminal — that applies to <strong>local development tooling</strong>, not to visitors of this site.)</li>
+    <li>No fingerprinting.</li>
+  </ul>
+
+  <h2>6. Third-party cookies and services</h2>
+  <p>
+    Separate services may set their own cookies or store data under their own policies, and we cannot control that:
+  </p>
+  <ul>
+    <li><strong>Paylead</strong> — at checkout, for payment and affiliate tracking.</li>
+    <li><strong>Google Fonts</strong> — serves fonts; Google may receive your IP address. No cookie is set by us.</li>
+    <li><strong>Cloudflare</strong> — our hosting/CDN may set security cookies (e.g. bot protection) and receive technical request data.</li>
+    <li><strong>Resend</strong> — processes email; tracking in email is not added by us.</li>
+    <li><strong>WhatsApp / your email provider</strong> — if you contact us there.</li>
+  </ul>
+  <p>Consult those providers’ policies for their own practices.</p>
+
+  <h2>7. Consent</h2>
+  <p>
+    Because we use only strictly-necessary storage and no non-essential cookies, <strong>no cookie-consent banner is
+    required</strong> for our own site. We do not require you to accept anything to read public pages. If we ever add
+    optional analytics or marketing, we will ask for consent first and honour “reject”.
+  </p>
+
+  <h2>8. Managing and removing</h2>
+  <ul>
+    <li><strong>Log out</strong> to delete your session server-side; it also clears your session cookie.</li>
+    <li>Clear cookies, local storage and site data in your browser settings; unregister service workers; use your browser’s “clear cache”.</li>
+    <li>Blocking essential cookies will stop you staying logged in; public pages still work.</li>
+  </ul>
+
+  <h2>9. Changes</h2>
+  <p>We may update this notice. The “Last updated” date changes. If we add non-essential storage, we will ask for consent.</p>
+
+  <h2>10. Contact</h2>
+  <p><a href="mailto:gh1m@gabochie.com">gh1m@gabochie.com</a> · <a href="/privacy">Privacy policy</a>.</p>
+</LegalPage>

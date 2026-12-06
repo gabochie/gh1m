@@ -9,13 +9,15 @@ const { product } = Astro.props;
 const buyable = !isPlaceholder(product.paylead_url);
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 ---
+
 <article class="card">
   <h3>{product.title}</h3>
   {product.blurb && <p class="muted">{product.blurb}</p>}
   {price && <p class="price">{price}{product.key === 'inner_circle' ? ' / month' : ''}</p>}
   <p class="small">
+    <a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest);margin-right:8px" href={`/products/${product.key}`}>Details</a>
     {buyable ? (
-      <a class="btn small" href={product.paylead_url!} target="_blank" rel="noopener">Buy on Paylead</a>
+      <a class="btn small" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely</a>
     ) : (
       <a class="btn small" href={`/products/${product.key}`}>View details</a>
     )}
