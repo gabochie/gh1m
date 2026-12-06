@@ -23,6 +23,9 @@ env:
 
 jobs:
   deploy:
+    # Enabled by setting repository variable DEPLOY_ENABLED=true after
+    # Cloudflare secrets + the real D1 database_id are configured.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:

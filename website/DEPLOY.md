@@ -121,6 +121,8 @@ Then in GitHub → repo → **Settings → Secrets and variables → Actions**:
 
 Create a **production** environment (Settings → Environments) if you want manual approval before deploys.
 
+Then enable CD: add a repository **variable** `DEPLOY_ENABLED=true` (Settings → Secrets and variables → Actions → Variables). Deploys are skipped until this is set, so `main` stays green while you configure Cloudflare.
+
 **What runs**
 - `ci.yml` (push/PR): `npm ci` → `astro check` → Vitest + coverage gate → `astro build` → dependency audit.
 - `deploy.yml` (push to `main` / manual): migrations → Pages deploy → Playwright smoke against production.

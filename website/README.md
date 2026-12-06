@@ -59,7 +59,7 @@ Coverage is scoped to the security-critical surface (`src/lib/auth.ts`, `src/mid
 - [`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) — CodeQL (JS/TS) on push/PR + weekly.
 - [`../.github/dependabot.yml`](../.github/dependabot.yml) — weekly npm + GitHub Actions updates.
 
-Required repo secrets for deploy: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (see `DEPLOY.md` § CI/CD).
+Required repo secrets for deploy: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (see `DEPLOY.md` § CI/CD). CD is gated by the repository variable `DEPLOY_ENABLED=true`.
 
 ## Roles
 `super_admin` · `staff_admin` · `member` · affiliate flag. See [`PLAN.md`](PLAN.md#3-roles--permissions).
