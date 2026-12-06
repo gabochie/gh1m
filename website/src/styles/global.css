@@ -56,13 +56,17 @@ main { min-height: 60vh; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
 /* ---------- header ---------- */
+/* header bar stays full-width; inner content is contained like page body + footer */
 .site-header {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 14px 20px;
+  padding: 0;
   background: rgba(6, 30, 26, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(207, 181, 96, 0.25);
+}
+.site-header-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: 14px; padding-bottom: 14px;
 }
 .site-header .brand {
   font-family: 'Marcellus', serif;
@@ -282,7 +286,7 @@ tr:last-child td { border-bottom: 0; }
 .offline { max-width: 560px; padding-top: 48px; padding-bottom: 72px; }
 
 @media (display-mode: standalone) {
-  .site-header { padding-top: calc(14px + env(safe-area-inset-top)); }
+  .site-header { padding-top: env(safe-area-inset-top); }
 }
 
 

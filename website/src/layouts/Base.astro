@@ -46,6 +46,7 @@ const isStaff = !!user && (user.role === 'super_admin' || user.role === 'staff_a
   </head>
   <body>
     <header class="site-header">
+      <div class="wrap site-header-inner">
       <a class="brand" href="/" aria-label="gh1m home"><img class="brand-mark" src="/brand-logo.jpg" alt="gh1m" width="64" height="64" /></a>
       <nav>
         <a href="/products">Products</a>
@@ -57,6 +58,7 @@ const isStaff = !!user && (user.role === 'super_admin' || user.role === 'staff_a
           <a class="btn small" href="/login">Log in</a>
         )}
       </nav>
+      </div>
     </header>
 
     <main>
