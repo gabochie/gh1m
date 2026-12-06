@@ -51,3 +51,63 @@ test.describe('security and access control', () => {
     expect(response.headers()['location']).toBeTruthy();
   });
 });
+
+test.describe('installable PWA', () => {
+  test('serves a valid manifest with real icons', async ({ request }) => {
+    const response = await request.get('/manifest.webmanifest');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/manifest+json');
+
+    const manifest = await response.json();
+    expect(manifest.display).toBe('standalone');
+    expect(manifest.theme_color.toLowerCase()).toBe('#102d27');
+    expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+
+    for (const icon of manifest.icons) {
+      const asset = await request.get(icon.src);
+      expect(asset.status(), icon.src).toBe(200);
+      expect(asset.headers()['content-type']).toContain('image/png');
+    }
+  });
+
+  test('exposes PWA metadata in the document head', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/manifest.webmanifest'
+    );
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#102d27');
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      'href',
+      '/icons/apple-touch-icon.png'
+    );
+  });
+
+  test('serves the service worker and offline fallback', async ({ request }) => {
+    const sw = await request.get('/sw.js');
+    expect(sw.status()).toBe(200);
+    expect(sw.headers()['content-type']).toContain('javascript');
+    expect(sw.headers()['service-worker-allowed']).toBe('/');
+
+    const offline = await request.get('/offline/');
+    expect(offline.status()).toBe(200);
+  });
+
+  test('registers a service worker in production', async ({ page }, testInfo) => {
+    test.skip(
+      !testInfo.project.use.baseURL?.startsWith('https://'),
+      'service worker only registers on the https production build'
+    );
+
+    await page.goto('/');
+    const registered = await page.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 8000)),
+      ]);
+      return registration !== null;
+    });
+    expect(registered).toBe(true);
+  });
+});

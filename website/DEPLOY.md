@@ -43,8 +43,16 @@ The Astro app is already scaffolded; do **not** re-run `npm create astro`.
   "name": "gh1m",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "gh1m.gabochie.com", "custom_domain": true }
+  ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "gh1m", "database_id": "PASTE_FROM_STEP_2" }
+    {
+      "binding": "DB",
+      "database_name": "gh1m",
+      "database_id": "PASTE_FROM_STEP_2",
+      "migrations_dir": "db/migrations"
+    }
   ],
   "r2_buckets": [
     { "binding": "FILES", "bucket_name": "gh1m-files" }
@@ -60,27 +68,28 @@ npm run dev                      # Astro dev server
 ```
 Smoke-test: `/`, `/login`, `/activate`, `/app`, `/admin`.
 
-## 6. Push to GitHub + connect Pages
+## 6. Push to GitHub + deploy the Worker
 ```bash
 git init && git add . && git commit -m "Phase 1: gh1m site"
 git remote add origin <YOUR_GITHUB_REPO_URL>
 git push -u origin main
 ```
-Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → pick the repo → framework **Astro** → build `npm run build` → output `dist`. Add the D1/R2 bindings in **Pages → Settings → Functions → Bindings**.
+`@astrojs/cloudflare` v13+ deploys to **Cloudflare Workers**, not Pages. Deploys run through `deploy.yml` once the secrets and `DEPLOY_ENABLED` variable are set (step 13).
 
-> Or deploy manually: `npm run build && npx wrangler pages deploy dist --project-name=gh1m`.
+> Manual deploy: `cd website && npm run build && npm run deploy`
+> (`npm run deploy` runs `wrangler deploy --config dist/server/wrangler.json`.)
 
 ## 7. Custom domain
-Pages → **Custom domains** → add `gh1m.gabochie.com` → Cloudflare creates the CNAME automatically. Wait for **Active**.
+The `routes` entry in `wrangler.jsonc` attaches `gh1m.gabochie.com` on the first deploy. You can also add it in the dashboard under **Workers & Pages → gh1m → Settings → Domains & Routes**. Wait for **Active**.
 
 ## 8. Secrets (Production)
 ```bash
-npx wrangler pages secret put SESSION_SECRET  --project-name gh1m
-npx wrangler pages secret put RESEND_API_KEY  --project-name gh1m
-npx wrangler pages secret put EMAIL_FROM      --project-name gh1m
-npx wrangler pages secret put OWNER_EMAILS    --project-name gh1m
+npx wrangler secret put SESSION_SECRET
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put EMAIL_FROM
+npx wrangler secret put OWNER_EMAILS
 ```
-Also add the public `PAYLEAD_*` vars and `SUPPORT_WHATSAPP` in Pages env settings.
+Also add the public `PAYLEAD_*` vars and `SUPPORT_WHATSAPP` under **Workers & Pages → gh1m → Settings → Variables** (or as `vars` in `wrangler.jsonc`).
 
 ## 9. Email (Resend)
 - Create a Resend account, verify `gabochie.com` (or start with their test domain).
@@ -106,14 +115,10 @@ Or sign in via `/login` as pending, then approve yourself in D1 for the first ad
 Workflows live at the repo root: `../.github/workflows/`.
 
 **One-time setup**
-```bash
-# create the Pages project so CD can deploy to it non-interactively
-npx wrangler pages project create gh1m --production-branch=main
-```
 Create a Cloudflare API token (My Profile → API Tokens → Create Token) with:
-- **Account → Cloudflare Pages → Edit**
+- **Account → Workers Scripts → Edit**
 - **Account → D1 → Edit**
-- **Account → Workers Scripts → Edit** (if you later move to Workers)
+- **Account → Workers R2 Storage → Edit**
 
 Then in GitHub → repo → **Settings → Secrets and variables → Actions**:
 - `CLOUDFLARE_API_TOKEN`
@@ -125,7 +130,7 @@ Then enable CD: add a repository **variable** `DEPLOY_ENABLED=true` (Settings �
 
 **What runs**
 - `ci.yml` (push/PR): `npm ci` → `astro check` → Vitest + coverage gate → `astro build` → dependency audit.
-- `deploy.yml` (push to `main` / manual): migrations → Pages deploy → Playwright smoke against production.
+- `deploy.yml` (push to `main` / manual): migrations → Worker deploy → Playwright smoke against production.
 - `codeql.yml`: static analysis for JS/TS.
 - `dependabot.yml`: weekly npm + Actions updates.
 

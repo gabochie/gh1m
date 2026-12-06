@@ -1,0 +1,92 @@
+---
+// Mobile-first install prompt. Uses the browser's beforeinstallprompt event,
+// with an iOS "Add to Home Screen" hint (Safari never fires that event).
+---
+<div class="install-banner" id="install-banner" role="region" aria-label="Install gh1m" hidden>
+  <div class="install-copy">
+    <strong>Install gh1m</strong>
+    <span id="install-hint">Add to your home screen for one-tap access.</span>
+  </div>
+  <div class="install-actions">
+    <button class="btn small" id="install-action" type="button" hidden>Install</button>
+    <button class="install-dismiss" id="install-dismiss" type="button" aria-label="Not now">×</button>
+  </div>
+</div>
+
+<script>
+  type PromptEvent = Event & {
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  };
+
+  const STORAGE_KEY = 'gh1m:install-dismissed';
+  const banner = document.getElementById('install-banner');
+  const action = document.getElementById('install-action');
+  const hint = document.getElementById('install-hint');
+  const dismiss = document.getElementById('install-dismiss');
+
+  let deferred: PromptEvent | null = null;
+
+  function wasDismissed(): boolean {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === '1';
+    } catch {
+      return true;
+    }
+  }
+
+  function rememberDismissal(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, '1');
+    } catch {
+      // Private mode / storage disabled: just hide for this session.
+    }
+  }
+
+  function show(): void {
+    if (banner && !wasDismissed()) banner.hidden = false;
+  }
+
+  function hide(): void {
+    if (banner) banner.hidden = true;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferred = event as PromptEvent;
+    if (action) action.hidden = false;
+    if (hint) hint.textContent = 'Install for one-tap access — works like an app.';
+    show();
+  });
+
+  action?.addEventListener('click', async () => {
+    if (!deferred) return;
+    await deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    rememberDismissal();
+    hide();
+  });
+
+  dismiss?.addEventListener('click', () => {
+    rememberDismissal();
+    hide();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    rememberDismissal();
+    hide();
+  });
+
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (isIos && !standalone && !wasDismissed()) {
+    if (action) action.hidden = true;
+    if (hint) hint.textContent = 'Tap Share, then “Add to Home Screen”.';
+    show();
+  }
+</script>

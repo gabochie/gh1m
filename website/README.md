@@ -12,11 +12,11 @@ Phase 1 app is scaffolded: public funnel, magic-link auth, activate/approve flow
 - [x] Astro app scaffold + public pages + auth + member portal + admin
 - [x] Security headers + CSP (Astro hash-based + header hardening)
 - [x] Unit/integration tests (Vitest) · E2E smoke (Playwright) · coverage gates
-- [x] CI (typecheck + tests + build) and CD (Pages deploy + migrations + smoke)
+- [x] CI (typecheck + tests + build) and CD (Workers deploy + migrations + smoke)
 - [ ] Fill real Paylead links, R2 content, and deploy (see `DEPLOY.md`)
 
 ## Stack
-Astro + `@astrojs/cloudflare` on **Cloudflare Pages** · **D1** · **R2** · **Cloudflare Access** (`/admin`) · email magic-link (Resend).
+Astro + `@astrojs/cloudflare` on **Cloudflare Workers** · **D1** · **R2** · **Cloudflare Access** (`/admin`) · email magic-link (Resend).
 
 ## What it does
 - Public funnel that sends buyers to **Paylead** product links (Paylead = billing).
@@ -55,7 +55,7 @@ Coverage is scoped to the security-critical surface (`src/lib/auth.ts`, `src/mid
 
 ## CI/CD
 - [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) — on push/PR: `npm ci` → typecheck → tests + coverage → build → dependency audit.
-- [`../.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) — on `main`: apply D1 migrations → deploy Cloudflare Pages → Playwright smoke against production.
+- [`../.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) — on `main`: apply D1 migrations → deploy the Worker → Playwright smoke against production.
 - [`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) — CodeQL (JS/TS) on push/PR + weekly.
 - [`../.github/dependabot.yml`](../.github/dependabot.yml) — weekly npm + GitHub Actions updates.
 
