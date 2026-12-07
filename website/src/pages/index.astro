@@ -30,6 +30,12 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
         The numbers below show what the target implies; results depend entirely on the work you put in.
       </p>
 
+      <form class="lead-capture" id="lead-capture-form">
+        <label for="lead-email">Get the cheat code — free</label>
+        <input id="lead-email" name="email" type="email" required placeholder="you@example.com" />
+        <button class="btn" type="submit">Send me the cheat code</button>
+      </form>
+
       <div class="math">
         <div class="stat"><b>GH₵2,740</b>per day</div>
         <div class="stat"><b>GH₵83,333</b>per month</div>
@@ -88,4 +94,23 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
       <p class="note mt">Not ready? <a href="/faq">Read the FAQ</a> · <a href="/affiliate">Earn 50% affiliate</a></p>
     </div>
   </section>
+
+  <script>
+    const leadForm = document.getElementById('lead-capture-form') as HTMLFormElement;
+    if (leadForm) {
+      leadForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = new FormData(leadForm);
+        const res = await fetch('/api/leads', { method: 'POST', body: data });
+        const json = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
+        if (res.ok && json.ok) {
+          leadForm.reset();
+          const note = document.createElement('p');
+          note.className = 'note mt';
+          note.textContent = 'Check your inbox — your cheat code is on the way.';
+          leadForm.parentElement?.insertBefore(note, leadForm.nextSibling);
+        }
+      });
+    }
+  </script>
 </Base>

@@ -177,6 +177,33 @@ export async function getProduct(key: string): Promise<ProductRow | null> {
   return db().prepare('SELECT * FROM products WHERE key = ?').bind(key).first<ProductRow>();
 }
 
+/* ---------------- leads ---------------- */
+
+export interface LeadRow {
+  id: string;
+  email: string;
+  source: string;
+  product_key: string | null;
+  created_at: number;
+}
+
+export async function saveLead(email: string, source = 'website', productKey: string | null = null): Promise<LeadRow> {
+  const id = newId('lead');
+  await db()
+    .prepare('INSERT INTO leads (id, email, source, product_key, created_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(id, email, source, productKey, now())
+    .run();
+  const row = await db()
+    .prepare('SELECT * FROM leads WHERE id = ?')
+    .bind(id)
+    .first<LeadRow>();
+  return row ?? { id, email, source, product_key: productKey, created_at: now() };
+}
+
+export async function getLeadByEmail(email: string): Promise<LeadRow | null> {
+  return db().prepare('SELECT * FROM leads WHERE email = ?').bind(email).first<LeadRow>();
+}
+
 /* ---------------- grants ---------------- */
 
 export type GrantedProduct = ProductRow & { grant_status: GrantStatus };
