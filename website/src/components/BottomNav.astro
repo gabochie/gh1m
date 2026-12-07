@@ -10,16 +10,30 @@ const hidden =
   path.startsWith('/404');
 
 const current = path;
-const isCurrent = (href: string) => current === href;
 const portalHref = user ? '/app' : '/login';
 const portalLabel = user ? 'Portal' : 'Log in';
 
-const tabs = [
-  { href: '/', label: 'Home', key: 'home' },
-  { href: '/products', label: 'Products', key: 'products' },
-  { href: '/affiliate', label: 'Affiliate', key: 'affiliate' },
-  { href: portalHref, label: portalLabel, key: 'portal' },
-];
+const isAdmin = path.startsWith('/admin');
+const isMemberArea = path.startsWith('/app');
+
+const tabs = isAdmin
+  ? [
+      { href: '/admin', label: 'Overview', key: 'home' },
+      { href: '/admin/content', label: 'Content', key: 'content' },
+    ]
+  : isMemberArea
+    ? [
+        { href: '/app', label: 'Dashboard', key: 'home' },
+        { href: '/app/products', label: 'Products', key: 'products' },
+        { href: '/app/course', label: 'Course', key: 'course' },
+        { href: '/app/account', label: 'Account', key: 'portal' },
+      ]
+    : [
+        { href: '/', label: 'Home', key: 'home' },
+        { href: '/products', label: 'Products', key: 'products' },
+        { href: '/affiliate', label: 'Affiliate', key: 'affiliate' },
+        { href: portalHref, label: portalLabel, key: 'portal' },
+      ];
 ---
 
 {!hidden && (
@@ -28,7 +42,7 @@ const tabs = [
     <a
       href={t.href}
       class="bottom-nav-item"
-      aria-current={(t.key === 'portal' ? current === '/app' || current === '/login' : isCurrent(t.href)) ? 'page' : undefined}
+      aria-current={current === t.href ? 'page' : undefined}
       aria-label={t.label}
       title={t.label}
     >
@@ -51,6 +65,19 @@ const tabs = [
           <>
             <circle cx="12" cy="12" r="3.2" />
             <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+          </>
+        )}
+        {t.key === 'course' && (
+          <>
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V7H6.5A2.5 2.5 0 0 0 4 9.5v10z" />
+          </>
+        )}
+        {t.key === 'content' && (
+          <>
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
           </>
         )}
         {t.key === 'portal' && (
