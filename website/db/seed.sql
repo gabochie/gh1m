@@ -6,19 +6,19 @@
 INSERT OR IGNORE INTO products (id,key,title,blurb,price_ghs,paylead_url,visible,position) VALUES
  ('prod_guide','guide','The GH₵1,000,000 AI Digital Product Cheat Code',
   '12-page playbook: the math, 10 niches, 3 AI prompts, first 10 sales on WhatsApp.',100,
-  '[PAYLEAD_GUIDE_URL]',1,1),
+  'https://gh1m.paylead.app/ssahia',1,1),
  ('prod_toolkit','toolkit','50 Viral Hooks & GH₵1M Calculator Toolkit',
   'Interactive GH₵1M Google Sheet + 50 viral TikTok/WhatsApp hooks.',150,
-  '[PAYLEAD_TOOLKIT_URL]',1,2),
+  'https://gh1m.paylead.app/sn3hzh',1,2),
  ('prod_vault','vault','The Product Vault',
   '5 complete, rebrand-able products you can sell this weekend.',200,
-  '[PAYLEAD_VAULT_URL]',1,3),
+  'https://gh1m.paylead.app/rhd0tw',1,3),
  ('prod_method','method','The Method — AI Product Workshop',
   '60-minute over-the-shoulder build: your first product, start to finish.',250,
-  '[PAYLEAD_METHOD_URL]',1,4),
+  'https://gh1m.paylead.app/ubbevy',1,4),
  ('prod_inner','inner_circle','The Inner Circle',
   'Monthly ready-to-sell product pack + live Q&A. Cancel anytime.',40,
-  '[PAYLEAD_INNER_CIRCLE_URL]',1,5);
+  'https://gh1m.paylead.app/xw6ogv',1,5);
 
 -- ============ COURSE SHELL (fill video_url / body_md) ============
 INSERT OR IGNORE INTO modules (id,title,summary,position,visible) VALUES
