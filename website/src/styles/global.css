@@ -141,8 +141,11 @@ button.link { background: none; border: 0; color: var(--canopy); padding: 0; cur
 .card h3 { margin-top: 0; }
 .card .price { font-family: 'Marcellus', serif; font-size: 1.6rem; color: var(--deep-forest); }
 .card .muted { color: var(--muted); }
-.card > .card-media { display: block; width: calc(100% + 44px); height: 180px; object-fit: cover; background: var(--cream-gold); border: 1px solid var(--line); border-radius: var(--radius); margin: -22px -22px 16px -22px; }
+.card > .card-media { display: block; width: calc(100% + 44px); height: 180px; object-fit: contain; background: var(--cream-gold); border: 1px solid var(--line); border-radius: var(--radius); margin: -22px -22px 16px -22px; }
 .product-cover { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--cream-gold); }
+.product-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.product-hero .product-cover { width: 100%; height: auto; max-height: none; }
+@media (max-width: 900px) { .product-hero { grid-template-columns: 1fr; } }
 
 .math {
   display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

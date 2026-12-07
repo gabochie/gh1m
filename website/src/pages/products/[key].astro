@@ -16,20 +16,23 @@ const cover = productCover(product);
 <Base title={`${product.title} · gh1m`} description={product.blurb ?? undefined}>
   <section class="section">
     <div class="wrap">
-      <p class="eyebrow"><a href="/products">Products</a> / {product.key}</p>
-      <h1>{product.title}</h1>
-      <p style="max-width:62ch">{product.blurb}</p>
-      {price && <p class="price" style="font-family:Marcellus,serif;font-size:2rem;color:var(--deep-forest)">{price}</p>}
+      <div class="product-hero">
+        <div>
+          <p class="eyebrow"><a href="/products">Products</a> / {product.key}</p>
+          <h1>{product.title}</h1>
+          <p class="lede" style="max-width:62ch">{product.blurb}</p>
+          {price && <p class="price" style="font-family:Marcellus,serif;font-size:2rem;color:var(--deep-forest)">{price}</p>}
 
-      {cover && <img class="product-cover" src={cover} alt={product.title} />}
-
-      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
-        {buyable ? (
-          <a class="btn" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely on Paylead</a>
-        ) : (
-          <span class="btn" aria-disabled="true">Paylead link coming soon</span>
-        )}
-        <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">Already bought? Activate</a>
+          <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
+            {buyable ? (
+              <a class="btn" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely on Paylead</a>
+            ) : (
+              <span class="btn" aria-disabled="true">Paylead link coming soon</span>
+            )}
+            <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">Already bought? Activate</a>
+          </div>
+        </div>
+        {cover && <img class="product-cover" src={cover} alt={product.title} />}
       </div>
 
       <p class="note mt">
