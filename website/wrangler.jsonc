@@ -3,6 +3,14 @@
   "name": "gh1m",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "PAYLEAD_STORE_URL": "https://gh1m.paylead.app/",
+    "PAYLEAD_GUIDE_URL": "https://gh1m.paylead.app/ssahia",
+    "PAYLEAD_TOOLKIT_URL": "https://gh1m.paylead.app/sn3hzh",
+    "PAYLEAD_VAULT_URL": "https://gh1m.paylead.app/rhd0tw",
+    "PAYLEAD_METHOD_URL": "https://gh1m.paylead.app/ubbevy",
+    "PAYLEAD_INNER_CIRCLE_URL": "https://gh1m.paylead.app/xw6ogv"
+  },
   "routes": [
     {
       "pattern": "gh1m.gabochie.com",
