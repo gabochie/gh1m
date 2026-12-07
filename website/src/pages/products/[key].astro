@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getProduct, isPlaceholder, listProducts } from '../../lib/db';
+import { productCover } from '../../lib/productImages';
 
 const { key } = Astro.params;
 const product = key ? await getProduct(key) : null;
@@ -9,6 +10,7 @@ if (!product) return Astro.redirect('/products');
 const buyable = !isPlaceholder(product.paylead_url);
 const others = (await listProducts()).filter((p) => p.key !== product.key);
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
+const cover = productCover(product);
 ---
 
 <Base title={`${product.title} · gh1m`} description={product.blurb ?? undefined}>
@@ -18,6 +20,8 @@ const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
       <h1>{product.title}</h1>
       <p style="max-width:62ch">{product.blurb}</p>
       {price && <p class="price" style="font-family:Marcellus,serif;font-size:2rem;color:var(--deep-forest)">{price}</p>}
+
+      {cover && <img class="product-cover" src={cover} alt={product.title} />}
 
       <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
         {buyable ? (

@@ -1,5 +1,6 @@
 ---
 import { isPlaceholder, type ProductRow } from '../lib/db';
+import { productCover } from '../lib/productImages';
 
 interface Props {
   product: ProductRow;
@@ -8,9 +9,11 @@ interface Props {
 const { product } = Astro.props;
 const buyable = !isPlaceholder(product.paylead_url);
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
+const cover = productCover(product);
 ---
 
 <article class="card">
+  {cover && <img class="card-media" src={cover} alt={product.title} loading="lazy" />}
   <h3>{product.title}</h3>
   {product.blurb && <p class="muted">{product.blurb}</p>}
   {price && <p class="price">{price}{product.key === 'inner_circle' ? ' / month' : ''}</p>}

@@ -141,6 +141,8 @@ button.link { background: none; border: 0; color: var(--canopy); padding: 0; cur
 .card h3 { margin-top: 0; }
 .card .price { font-family: 'Marcellus', serif; font-size: 1.6rem; color: var(--deep-forest); }
 .card .muted { color: var(--muted); }
+.card > .card-media { display: block; width: calc(100% + 44px); height: 180px; object-fit: cover; background: var(--cream-gold); border: 1px solid var(--line); border-radius: var(--radius); margin: -22px -22px 16px -22px; }
+.product-cover { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--cream-gold); }
 
 .math {
   display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
