@@ -110,7 +110,13 @@ export async function sendMagicLink(email: string, url: string): Promise<SendRes
   return sendViaResend(String(e.RESEND_API_KEY), from, email, html);
 }
 
-const CHEAT_CODE_URL = 'https://gh1m.gabochie.com/';
+const PRODUCT_URLS: Record<string, string> = {
+  guide: 'https://gh1m.paylead.app/ssahia',
+  toolkit: 'https://gh1m.paylead.app/sn3hzh',
+  vault: 'https://gh1m.paylead.app/rhd0tw',
+  method: 'https://gh1m.paylead.app/ubbevy',
+  inner_circle: 'https://gh1m.paylead.app/xw6ogv',
+};
 
 export async function sendLeadEmail(email: string, opts?: { productKey?: string | null }): Promise<SendResult> {
   const e = config() as unknown as Record<string, unknown>;
@@ -123,13 +129,14 @@ export async function sendLeadEmail(email: string, opts?: { productKey?: string 
 
   const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
   const productKey = opts?.productKey ?? null;
+  const productUrl = (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
   const productLine = productKey ? `<p>This is for your <strong>${productKey}</strong> access — we'll get you sorted shortly.</p>` : '';
   const html = `
     <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
       <h2 style="color:#102D27">Welcome to gh1m — you're on the list</h2>
       <p>Tap the button below to get your cheat code and start building.</p>
       <p style="margin:28px 0">
-        <a href="${CHEAT_CODE_URL}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
+        <a href="${productUrl}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
           Get the cheat code
         </a>
       </p>

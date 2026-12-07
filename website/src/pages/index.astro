@@ -112,5 +112,37 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
         }
       });
     }
+
+    const exitIntent = document.getElementById('exit-intent');
+    const exitForm = document.getElementById('exit-lead-form') as HTMLFormElement;
+    const exitClose = document.getElementById('exit-close');
+    let exitShown = false;
+    const showExit = () => { if (exitIntent && !exitShown) { exitIntent.hidden = false; exitShown = true; } };
+    const hideExit = () => { if (exitIntent) { exitIntent.hidden = true; } exitShown = false; };
+    document.addEventListener('mouseout', (ev) => { if (ev.clientY <= 0) showExit(); });
+    exitClose?.addEventListener('click', hideExit);
+    if (exitForm) {
+      exitForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = new FormData(exitForm);
+        const res = await fetch('/api/leads', { method: 'POST', body: data });
+        const json = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
+        if (res.ok && json.ok) { hideExit(); exitForm.reset(); }
+      });
+    }
   </script>
+
+  <div id="exit-intent" class="exit-intent" hidden>
+    <div class="exit-intent-card">
+      <p class="eyebrow">Wait — don't go 😄</p>
+      <h2 style="font-family:'Marcellus',serif; color:var(--deep-forest); margin:0 0 8px;">Get the cheat code first</h2>
+      <p class="muted" style="margin-top:0;">Free. No spam — just the cheat code and next steps.</p>
+      <form id="exit-lead-form">
+        <label for="exit-lead-email">Email</label>
+        <input id="exit-lead-email" name="email" type="email" required placeholder="you@example.com" />
+        <button class="btn" type="submit">Send me the cheat code</button>
+      </form>
+      <button id="exit-close" class="btn ghost" type="button" style="margin-top:12px;">Close</button>
+    </div>
+  </div>
 </Base>

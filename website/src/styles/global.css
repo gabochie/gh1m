@@ -147,6 +147,11 @@ button.link { background: none; border: 0; color: var(--canopy); padding: 0; cur
 .product-hero .product-cover { width: 100%; height: auto; max-height: none; }
 @media (max-width: 900px) { .product-hero { grid-template-columns: 1fr; } }
 
+/* ---------- lead capture: exit intent ---------- */
+.exit-intent { position: fixed; inset: 0; background: rgba(6,30,26,.55); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+.exit-intent[hidden] { display: none; }
+.exit-intent-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
+
 .math {
   display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   margin-top: 24px;
