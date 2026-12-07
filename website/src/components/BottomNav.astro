@@ -2,10 +2,8 @@
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const user = Astro.locals.user ?? null;
 
-/* App-style bar on public pages; portal/admin/login keep their own navigation. */
+/* App-style bar on public + dashboard pages; auth/API/offline views keep their own navigation. */
 const hidden =
-  path.startsWith('/app') ||
-  path.startsWith('/admin') ||
   path.startsWith('/api') ||
   path === '/login' ||
   path.startsWith('/offline') ||
