@@ -1,11 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
 import { listProducts } from '../lib/db';
 
 const user = Astro.locals.user ?? null;
 const pending = Astro.url.searchParams.get('pending');
+const error = Astro.url.searchParams.get('error');
 const products = await listProducts();
 const preselect = Astro.url.searchParams.get('product') ?? '';
+
+const errors: Record<string, string> = {
+  missing: 'Add your email and choose the product you bought.',
+  product: 'We could not find that product. Pick one from the list or contact support.',
+  rate: 'Too many attempts. Please wait a little, then try again.',
+  turnstile: 'The human check failed. Refresh the page and try again.',
+};
 ---
 
 <Base title="Activate access · gh1m" user={user}>
@@ -14,9 +23,12 @@ const preselect = Astro.url.searchParams.get('product') ?? '';
       <p class="eyebrow">After purchase</p>
       <h1>You paid. Let's unlock it.</h1>
       <p style="max-width:58ch">
-        Enter the <strong>same email</strong> you used at Paylead checkout and pick what you bought.
-        We verify, then activate your access. No password — a one-time login link follows.
+        Enter the <strong>same email</strong> you used at checkout — Paylead, Paddle, or a manual bank/Mobile Money
+        transfer — and pick what you bought. We verify, then activate your access. No password — a one-time login
+        link follows.
       </p>
+
+      {error && <div class="alert err">{errors[error] ?? 'Something went wrong. Try again.'}</div>}
 
       {pending && (
         <div class="alert info">
@@ -34,7 +46,7 @@ const preselect = Astro.url.searchParams.get('product') ?? '';
       ) : (
         <form class="stack" method="post" action="/api/activate">
           <div>
-            <label for="email">Email used at Paylead checkout</label>
+            <label for="email">Email used at checkout</label>
             <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
           </div>
           <div>
@@ -46,6 +58,19 @@ const preselect = Astro.url.searchParams.get('product') ?? '';
               ))}
             </select>
           </div>
+          <div>
+            <label for="source">How did you pay?</label>
+            <select id="source" name="source" required>
+              <option value="paylead" selected>Paylead (MoMo or card)</option>
+              <option value="paddle">Paddle (card / international)</option>
+              <option value="manual">Manual bank transfer / Mobile Money</option>
+            </select>
+          </div>
+          <div>
+            <label for="reference">Order reference <span class="muted small">(optional, speeds up the check)</span></label>
+            <input id="reference" name="reference" type="text" autocomplete="off" placeholder="Paylead/Paddle order ID or MoMo reference" maxlength="120" />
+          </div>
+          <TurnstileWidget />
           <button class="btn" type="submit">Verify email &amp; request access</button>
           <p class="small muted">
             Starts email verification and a manual purchase check. Access is usually quick.

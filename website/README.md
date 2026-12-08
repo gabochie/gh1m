@@ -1,73 +1,177 @@
-# gh1m.gabochie.com — website MVP
+# gh1m.gabochie.com — website
 
-Conversion-first public site + auth-ready member portal for **G. Abochie**, selling on **Paylead**.
-Phase 1 app is scaffolded: public funnel, magic-link auth, activate/approve flow, member portal, and staff admin.
+Conversion-first public site + member portal for **G. Abochie**, selling digital
+products with **Paylead + Paddle + manual payment**.
 
-## Status
-- [x] Architecture + access flow + phases → [`PLAN.md`](PLAN.md)
-- [x] D1 migrations → [`db/migrations/`](db/migrations/)
-- [x] Seed data (products, course shell, resources, settings) → [`db/seed.sql`](db/seed.sql)
-- [x] Deploy runbook → [`DEPLOY.md`](DEPLOY.md)
-- [x] Env template → [`.env.example`](.env.example)
-- [x] Astro app scaffold + public pages + auth + member portal + admin
-- [x] Security headers + CSP (Astro hash-based + header hardening)
-- [x] Unit/integration tests (Vitest) · E2E smoke (Playwright) · coverage gates
-- [x] CI (typecheck + tests + build) and CD (Workers deploy + migrations + smoke)
-- [ ] Fill real Paylead links, R2 content, and deploy (see `DEPLOY.md`)
+Live: <https://gh1m.gabochie.com>
 
 ## Stack
-Astro + `@astrojs/cloudflare` on **Cloudflare Workers** · **D1** · **R2** · **Cloudflare Access** (`/admin`) · email magic-link (Resend).
+
+- **Astro 7** (`output: 'server'`) on **Cloudflare Workers**
+- **D1** (SQLite) for users, access, products, blog, leads, claims
+- **R2** (`FILES`) for gated files
+- **Brevo or Resend** for transactional email
+- **Turnstile** (optional) for bot protection
+- Magic-link auth (no passwords)
 
 ## What it does
-- Public funnel that sends buyers to **Paylead** product links (Paylead = billing).
-- Buyers land on `/activate`, verify email, become a **pending** member; admin approves in `/admin/grants`.
-- Members see only what they bought (`access_grants`), plus course, schedule, resources, affiliate links.
-- Staff manage content/members behind Cloudflare Access.
 
-## Quick start
+**Public funnel**
+- Home, products, product detail, services, blog, FAQ, affiliate, legal pages
+- Each product can expose up to three buy paths:
+  1. **Paylead** (primary; MoMo/card)
+  2. **Paddle** (fallback; show automatically when `products.paddle_url` is set)
+  3. **Manual** (bank transfer / Mobile Money + a structured claim form)
+- Lead capture (hero + exit intent) writes to D1 and sends a welcome email.
+- Blog posts live in the D1 `posts` table and render at `/blog/[slug]`.
+
+**Post-purchase**
+1. Buyer pays on Paylead, Paddle, or manually.
+2. Buyer opens `/activate`, enters the checkout email, product, **how they paid**,
+   and an optional order reference.
+3. A **pending grant** is created with the correct `source`
+   (`paylead` / `paddle` / `manual`) and a magic link is emailed.
+4. Admin verifies the payment and approves (or approves a manual claim).
+5. Delivery email is sent, access becomes active, buyer lands in `/app`.
+
+**Manual claims**
+- `/products/[key]#manual` contains a claim form (email, reference, amount, note).
+- A claim creates a pending grant + a `manual_claims` row, emails the buyer and
+  the owner, and appears in the admin queue.
+- Admin can approve (unlocks access + sends delivery email) or reject.
+
+**Admin** (`/admin`, staff roles only)
+- Pending access requests with **source** and **order reference**
+- Pending manual claims queue
+- Member list and suspend action
+- Maintenance button (cleans expired sessions/tokens/rate limits)
+- Read-only content overview
+
+## Routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Home + lead capture |
+| `/products`, `/products/[key]` | Offer + checkout + manual claim |
+| `/services` | B2B services |
+| `/blog`, `/blog/[slug]` | Content |
+| `/activate` | Post-purchase activation (provider-aware) |
+| `/login` | Magic-link login |
+| `/app/*` | Member portal (active members only) |
+| `/admin/*` | Staff dashboard |
+| `/api/activate` | Create pending grant + send magic link |
+| `/api/leads` | Idempotent lead capture |
+| `/api/manual-claim` | Manual payment claim |
+| `/api/admin/approve` | Approve/grant/suspend + claim approve/reject |
+| `/api/admin/maintenance` | Cleanup expired rows |
+| `/api/auth/*` | Request/verify/logout |
+
+## Local development
+
+Requirements: Node `>=22 <23`, npm 10.
+
 ```bash
-# from /public/gh1m/website
-npm ci                             # Node 22 (see .nvmrc)
-cp .env.example .dev.vars          # fill values
-npm run dev                        # local site on Astro dev server
-
-npm run check                      # typecheck (astro check)
-npm run build                      # production build
-
-# Cloudflare resources (one-time)
-npx wrangler login
-npx wrangler d1 create gh1m
-npx wrangler r2 bucket create gh1m-files
-npm run db:migrate:remote          # apply db/migrations
-npm run db:seed:remote             # idempotent seed
+cd website
+npm install
+cp .env.example .dev.vars      # fill local values
+npm run db:local               # migrate + seed local D1
+npm run dev
 ```
-Local DB: `npm run db:local` (migrate + seed against D1 local).
-Full steps (custom domain, secrets, Access, go-live checklist) → [`DEPLOY.md`](DEPLOY.md).
 
-## Testing
+Useful scripts:
+
 ```bash
-npm run test            # Vitest unit/integration (auth tokens, sessions, middleware)
-npm run test:coverage   # same + V8 coverage; fails below 85% on tested modules
-npm run test:e2e        # Playwright smoke; set E2E_BASE_URL to target a deployment
-npm run check           # Astro typecheck
+npm run check                  # astro check (types/templates)
+npm run test                   # vitest unit tests
+npm run test:e2e               # playwright smoke tests
+npm run build                  # production build
+npm run db:migrate:remote      # apply D1 migrations to production
+npm run db:seed:remote         # seed production (safe to re-run)
+npm run deploy                 # build is required first: wrangler deploy
 ```
-Coverage is scoped to the security-critical surface (`src/lib/auth.ts`, `src/middleware.ts`) and enforced with thresholds. E2E covers the public pages, security headers, and access control on `/app` + `/admin`.
 
-## CI/CD
-- [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) — on push/PR: `npm ci` → typecheck → tests + coverage → build → dependency audit.
-- [`../.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) — on `main`: apply D1 migrations → deploy the Worker → Playwright smoke against production.
-- [`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) — CodeQL (JS/TS) on push/PR + weekly.
-- [`../.github/dependabot.yml`](../.github/dependabot.yml) — weekly npm + GitHub Actions updates.
+## Environment
 
-Required repo secrets for deploy: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (see `DEPLOY.md` § CI/CD). CD is gated by the repository variable `DEPLOY_ENABLED=true`.
+See `.env.example`. Key variables:
 
-## Roles
-`super_admin` · `staff_admin` · `member` · affiliate flag. See [`PLAN.md`](PLAN.md#3-roles--permissions).
+| Variable | Required | Notes |
+|---|---|---|
+| `SESSION_SECRET` | yes | Long random string |
+| `EMAIL_FROM` | yes | Verified sender |
+| `RESEND_API_KEY` / `BREVO_API_KEY` | one | Transactional email |
+| `EMAIL_PROVIDER` | no | `resend` or `brevo` |
+| `OWNER_EMAILS` | yes | Comma-separated super admins |
+| `SUPPORT_WHATSAPP` | yes | Used for WhatsApp links |
+| `PUBLIC_TURNSTILE_SITE_KEY` | optional | Widget renders only with both keys |
+| `TURNSTILE_SECRET_KEY` | optional | Server-side verification |
+| `MAINTENANCE_TOKEN` | optional | External cron cleanup token |
+| `SOCIAL_*` | optional | Links hidden until set |
 
-## Budget
-Paylead **Pro GH₵149/mo** + Cloudflare free/low tiers + Resend free tier ≈ within GH₵100–300/mo.
-Upgrade to Paylead **Business** only for webhooks/auto-access (Phase 3).
+Commerce data lives in **D1**, not env:
 
-## Related
-- Business strategy + Paylead: [`../PRODUCTS/01-GH1M-AI-DIGITAL-PRODUCT-CHEAT-CODE/platform/PAYLEAD-SETUP.md`](../PRODUCTS/01-GH1M-AI-DIGITAL-PRODUCT-CHEAT-CODE/platform/PAYLEAD-SETUP.md)
-- Upsell ladder: [`../PRODUCTS/01-GH1M-AI-DIGITAL-PRODUCT-CHEAT-CODE/upsells/UPSELL-MAP.md`](../PRODUCTS/01-GH1M-AI-DIGITAL-PRODUCT-CHEAT-CODE/upsells/UPSELL-MAP.md)
+- `products.paddle_url` — Paddle checkout URL per product
+- `settings.manual_payment_info` — bank/MoMo instructions
+
+## Database
+
+Migrations are in `db/migrations/` and are applied in order:
+
+- `0001_init.sql` — users, auth, products, grants, content, audit
+- `0002_leads.sql` — lead capture
+- `0003_posts.sql` — blog posts
+- `0004_commerce.sql` — `products.paddle_url`
+- `0005_fixes.sql` — Paddle grant source, manual claims, rate limits
+
+```bash
+npm run db:migrate:local
+npm run db:migrate:remote
+```
+
+`db/seed.sql` is idempotent and safe to re-run. It intentionally contains
+placeholders for Paddle URLs and manual payment details.
+
+## Deploy
+
+```bash
+npm run check
+npm run test
+npm run build
+npm run db:migrate:remote
+npm run deploy
+```
+
+CI lives in `.github/workflows/` (typecheck, tests, build, deploy, CodeQL).
+Production deploy is gated by the repository variable `DEPLOY_ENABLED=true`.
+
+## Security notes
+
+- Magic-link tokens: random, SHA-256 hashed at rest, 15-minute TTL, single use.
+- Session cookie: `HttpOnly`, `Secure` in production, `SameSite=Lax`, 30 days.
+- Middleware gates `/app` (active member) and `/admin` (staff role).
+- Security headers + Astro hash-based CSP; Turnstile origins are allowed.
+- State-changing POSTs enforce a same-origin check.
+- Login / activate / leads / claims are rate-limited in D1.
+- All D1 queries are parameterized.
+- Approved/suspended actions are written to `audit_log`.
+
+## Manual setup still required
+
+These cannot be completed from code alone:
+
+1. **Paddle**: create checkout links and set `products.paddle_url` for each product.
+2. **Manual payment**: replace `[MANUAL_PAYMENT_INFO]` in `settings.manual_payment_info`.
+3. **Turnstile**: create a widget and set both keys; redeploy.
+4. **Social links**: set `SOCIAL_*` variables (or leave them hidden).
+5. **Cloudflare Access** (recommended): protect `/admin` at the edge in addition to
+   the app role check.
+6. **Monitoring**: Workers Logs are enabled (`observability`); connect alerts or
+   Sentry for error tracking.
+7. **Cron cleanup** (optional): call `POST /api/admin/maintenance` with
+   `x-maintenance-token` from an external scheduler, or run it from the admin UI.
+
+## Known limits
+
+- Approval is manual until Paylead/Paddle webhooks are enabled.
+- Portfolio/blog content should be reviewed for accuracy and helpfulness before
+  publishing (Google helpful-content / E-E-A-T).
+- No automated backup/export routine; D1/R2 durability relies on Cloudflare.

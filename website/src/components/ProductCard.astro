@@ -10,6 +10,7 @@ const { product } = Astro.props;
 const buyOptions = listBuyOptions(product);
 const buyable = buyOptions.length > 0;
 const primary = buyOptions[0];
+const secondary = buyOptions[1];
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 const cover = productCover(product);
 ---
@@ -25,6 +26,11 @@ const cover = productCover(product);
       <a class="btn small" href={primary.url} target="_blank" rel="noopener">{primary.provider === 'paddle' ? 'Buy securely on Paddle' : 'Buy securely on Paylead'}</a>
     ) : (
       <a class="btn small" href={`/products/${product.key}#manual`}>Pay manually</a>
+    )}
+    {secondary && (
+      <a class="btn small ghost" style="margin-left:8px;color:var(--deep-forest);border-color:var(--deep-forest)" href={secondary.url} target="_blank" rel="noopener">
+        {secondary.provider === 'paddle' ? 'Paddle' : 'Paylead'}
+      </a>
     )}
   </p>
 </article>

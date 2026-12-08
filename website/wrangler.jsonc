@@ -3,6 +3,7 @@
   "name": "gh1m",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
   "vars": {
     "PAYLEAD_STORE_URL": "https://gh1m.paylead.app/",
     "PAYLEAD_GUIDE_URL": "https://gh1m.paylead.app/ssahia",

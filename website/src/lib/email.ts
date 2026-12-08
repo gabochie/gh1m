@@ -111,14 +111,16 @@ export async function sendMagicLink(email: string, url: string): Promise<SendRes
 }
 
 async function getDeliveryProductUrl(productKey: string | null, purchaseProvider: 'paylead' | 'paddle' | 'manual'): Promise<string> {
+  const product = productKey ? await getProduct(productKey) : null;
+
   if (purchaseProvider === 'paddle') {
-    const product = productKey ? await getProduct(productKey) : null;
     if (product?.paddle_url && !isPlaceholder(product.paddle_url)) return product.paddle_url;
     return productKey ? `https://gh1m.gabochie.com/products/${productKey}` : 'https://gh1m.paylead.app/';
   }
   if (purchaseProvider === 'manual') {
     return productKey ? `https://gh1m.gabochie.com/products/${productKey}` : 'https://gh1m.paylead.app/';
   }
+  if (product?.paylead_url && !isPlaceholder(product.paylead_url)) return product.paylead_url;
   return (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
 }
 
@@ -180,7 +182,7 @@ export async function sendLeadEmail(email: string, opts?: { productKey?: string 
 
   const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
   const productKey = opts?.productKey ?? null;
-  const productUrl = (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
+  const productUrl = await getDeliveryProductUrl(productKey, 'paylead');
   const productLine = productKey ? `<p>This is for your <strong>${productKey}</strong> access — we'll get you sorted shortly.</p>` : '';
   const html = `
     <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
@@ -199,4 +201,83 @@ export async function sendLeadEmail(email: string, opts?: { productKey?: string 
     return sendViaBrevo(String(e.BREVO_API_KEY), from, email, html);
   }
   return sendViaResend(String(e.RESEND_API_KEY), from, email, html);
+}
+
+/* ---------------- manual payment claim emails ---------------- */
+
+async function sendTransactional(to: string, subject: string, html: string): Promise<SendResult> {
+  const e = config() as unknown as Record<string, unknown>;
+  const provider = pickProvider(e);
+  if (!provider) {
+    console.log(`[email:dev] ${subject} -> ${to}`);
+    return { ok: true, dev: true };
+  }
+  const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
+  if (provider === 'brevo') return sendViaBrevo(String(e.BREVO_API_KEY), from, to, html, subject);
+  return sendViaResend(String(e.RESEND_API_KEY), from, to, html, subject);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export async function sendClaimReceivedEmail(
+  email: string,
+  opts: { productTitle?: string | null; reference?: string | null }
+): Promise<SendResult> {
+  const product = opts.productTitle ? escapeHtml(opts.productTitle) : 'your product';
+  const ref = opts.reference ? `<p>Reference: <strong>${escapeHtml(opts.reference)}</strong></p>` : '';
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
+      <h2 style="color:#102D27">We received your manual payment claim</h2>
+      <p>We are checking the transfer for <strong>${product}</strong>. You will get another email as soon as it is approved.</p>
+      ${ref}
+      <p style="color:#666;font-size:13px">Keep your payment receipt until access is confirmed.</p>
+    </div>`;
+  return sendTransactional(email, 'We received your gh1m payment claim', html);
+}
+
+export async function sendOwnerClaimEmail(opts: {
+  buyerEmail: string;
+  productTitle?: string | null;
+  productKey?: string | null;
+  reference?: string | null;
+  amountGhs?: number | null;
+  note?: string | null;
+}): Promise<SendResult> {
+  const owners = String((config() as unknown as Record<string, unknown>).OWNER_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const to = owners[0] || 'gh1m@gabochie.com';
+  const rows = [
+    ['Buyer', opts.buyerEmail],
+    ['Product', opts.productTitle || opts.productKey || 'unknown'],
+    ['Reference', opts.reference || '—'],
+    ['Amount (GHS)', opts.amountGhs ? String(opts.amountGhs) : '—'],
+    ['Note', opts.note || '—'],
+  ]
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</td><td>${escapeHtml(String(v))}</td></tr>`
+    )
+    .join('');
+
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px">
+      <h2 style="color:#102D27">New manual payment claim</h2>
+      <p>Verify the transfer, then approve it in the admin dashboard.</p>
+      <table style="border-collapse:collapse">${rows}</table>
+      <p style="margin-top:20px">
+        <a href="https://gh1m.gabochie.com/admin" style="background:#102D27;color:#CFB560;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">
+          Open admin
+        </a>
+      </p>
+    </div>`;
+  return sendTransactional(to, `Manual claim — ${opts.productKey || 'product'} — ${opts.buyerEmail}`, html);
 }

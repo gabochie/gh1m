@@ -4,6 +4,7 @@ import InstallPrompt from '../components/InstallPrompt.astro';
 import Footer from '../components/Footer.astro';
 import BottomNav from '../components/BottomNav.astro';
 import type { UserRow } from '../lib/db';
+import { turnstileConfigured } from '../lib/turnstile';
 
 interface Props {
   title?: string;
@@ -89,5 +90,9 @@ const isStaff = !!user && (user.role === 'super_admin' || user.role === 'staff_a
         });
       }
     </script>
+
+    {turnstileConfigured() && (
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    )}
   </body>
 </html>

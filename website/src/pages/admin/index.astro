@@ -1,23 +1,45 @@
 ---
 import Portal from '../../layouts/Portal.astro';
-import { listMembers, listPendingGrants, listProducts } from '../../lib/db';
+import { listManualClaims, listMembers, listPendingGrants, listProducts } from '../../lib/db';
 
 const actor = Astro.locals.user;
 if (!actor) return Astro.redirect('/login');
 if (actor.role !== 'super_admin' && actor.role !== 'staff_admin') return new Response('Forbidden', { status: 403 });
 
-const [pending, members, products] = await Promise.all([listPendingGrants(), listMembers(), listProducts(false)]);
+const [pending, members, products, claims] = await Promise.all([
+  listPendingGrants(),
+  listMembers(),
+  listProducts(false),
+  listManualClaims('pending'),
+]);
 const ok = Astro.url.searchParams.get('ok');
 const error = Astro.url.searchParams.get('error');
 const isSuper = actor.role === 'super_admin';
 const date = (s: number) => new Date(s * 1000).toISOString().slice(0, 10);
+const sourceLabel: Record<string, string> = {
+  paylead: 'Paylead',
+  paddle: 'Paddle',
+  manual: 'Manual',
+  code: 'Code',
+};
 ---
 <Portal title="Admin overview" kind="admin">
-  {ok && <div class="alert ok">Saved.</div>}
+  {ok && (
+    <div class="alert ok">
+      {ok === 'maintenance'
+        ? 'Maintenance cleanup finished.'
+        : ok === 'claim-approved'
+          ? 'Manual claim approved and access unlocked.'
+          : ok === 'claim-rejected'
+            ? 'Manual claim rejected.'
+            : 'Saved.'}
+    </div>
+  )}
   {error && <div class="alert err">Could not save ({error}). Check the form and try again.</div>}
 
   <div class="grid">
     <div class="card"><h3>{pending.length}</h3><p class="muted small">Pending access requests</p></div>
+    <div class="card"><h3>{claims.length}</h3><p class="muted small">Pending manual claims</p></div>
     <div class="card"><h3>{members.length}</h3><p class="muted small">Members</p></div>
     <div class="card"><h3>{products.length}</h3><p class="muted small">Products</p></div>
   </div>
@@ -29,19 +51,57 @@ const date = (s: number) => new Date(s * 1000).toISOString().slice(0, 10);
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Email</th><th>Product</th><th>Requested</th><th>Action</th></tr>
+          <tr><th>Email</th><th>Product</th><th>Paid via</th><th>Reference</th><th>Requested</th><th>Action</th></tr>
         </thead>
         <tbody>
           {pending.map((g) => (
             <tr>
               <td>{g.email}</td>
               <td>{g.product_title || g.product_key}</td>
+              <td><span class="badge">{sourceLabel[g.source] ?? g.source}</span></td>
+              <td>{g.order_ref ? <code>{g.order_ref}</code> : <span class="muted small">—</span>}</td>
               <td>{date(g.granted_at)}</td>
               <td>
                 <form method="post" action="/api/admin/approve" style="margin:0">
                   <input type="hidden" name="user_id" value={g.user_id} />
                   <input type="hidden" name="action" value="approve" />
                   <button class="btn small" type="submit">Approve</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2 class="mt">Pending manual claims</h2>
+  {claims.length === 0 ? (
+    <p class="note">No manual payment claims waiting.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Buyer</th><th>Product</th><th>Reference</th><th>Amount</th><th>Note</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {claims.map((c) => (
+            <tr>
+              <td>{c.email}</td>
+              <td>{c.product_title || c.product_key}</td>
+              <td>{c.reference ? <code>{c.reference}</code> : <span class="muted small">—</span>}</td>
+              <td>{c.amount_ghs ? `GH₵${c.amount_ghs}` : <span class="muted small">—</span>}</td>
+              <td>{c.note || <span class="muted small">—</span>}</td>
+              <td style="white-space:nowrap">
+                <form method="post" action="/api/admin/approve" style="margin:0 0 6px">
+                  <input type="hidden" name="claim_id" value={c.id} />
+                  <input type="hidden" name="action" value="claim-approve" />
+                  <button class="btn small" type="submit">Approve claim</button>
+                </form>
+                <form method="post" action="/api/admin/approve" style="margin:0">
+                  <input type="hidden" name="claim_id" value={c.id} />
+                  <input type="hidden" name="action" value="claim-reject" />
+                  <button class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" type="submit">Reject</button>
                 </form>
               </td>
             </tr>
@@ -82,7 +142,17 @@ const date = (s: number) => new Date(s * 1000).toISOString().slice(0, 10);
   </div>
 
   <p class="note mt">
-    Verify each purchase in your <strong>Paylead dashboard</strong> before approving. This is the semi-auto
-    access flow until Paylead Business webhooks are enabled.
+    Verify each purchase in the <strong>Paylead</strong> or <strong>Paddle</strong> dashboard (or your bank/MoMo
+    statement for manual claims) before approving. This is the semi-auto access flow until provider webhooks are enabled.
   </p>
+
+  <h2 class="mt">Maintenance</h2>
+  <div class="card">
+    <p class="muted small" style="margin-top:0">
+      Remove expired login tokens, sessions and rate-limit rows. Safe to run any time.
+    </p>
+    <form method="post" action="/api/admin/maintenance" style="margin:0">
+      <button class="btn small" type="submit">Run cleanup now</button>
+    </form>
+  </div>
 </Portal>

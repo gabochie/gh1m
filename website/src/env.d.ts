@@ -21,6 +21,12 @@ declare global {
     PAYLEAD_STORE_URL?: string;
     PAYLEAD_AFFILIATE_URL?: string;
     SUPPORT_WHATSAPP?: string;
+    /** Cloudflare Turnstile (recommended). Both keys are needed before widgets render. */
+    PUBLIC_TURNSTILE_SITE_KEY?: string;
+    TURNSTILE_SITE_KEY?: string;
+    TURNSTILE_SECRET_KEY?: string;
+    /** Optional token for an external cron service to trigger maintenance cleanup. */
+    MAINTENANCE_TOKEN?: string;
     /** Dummy-by-default social links; set to real profile URLs to replace. */
     SOCIAL_INSTAGRAM?: string;
     SOCIAL_TIKTOK?: string;

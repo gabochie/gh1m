@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
 import { listBuyOptions, listProducts } from '../lib/db';
 
 const products = await listProducts();
@@ -36,6 +37,7 @@ const primaryBuyable = !!primaryBuy;
         <label for="lead-email">Get the cheat code — free</label>
         <input id="lead-email" name="email" type="email" required placeholder="you@example.com" />
         <button class="btn" type="submit">Send me the cheat code</button>
+        <TurnstileWidget />
       </form>
 
       <div class="math">
@@ -107,6 +109,7 @@ const primaryBuyable = !!primaryBuy;
         const json = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
         if (res.ok && json.ok) {
           leadForm.reset();
+          (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
           const note = document.createElement('p');
           note.className = 'note mt';
           note.textContent = 'Check your inbox — your cheat code is on the way.';
@@ -129,7 +132,7 @@ const primaryBuyable = !!primaryBuy;
         const data = new FormData(exitForm);
         const res = await fetch('/api/leads', { method: 'POST', body: data });
         const json = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
-        if (res.ok && json.ok) { hideExit(); exitForm.reset(); }
+        if (res.ok && json.ok) { hideExit(); exitForm.reset(); (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset(); }
       });
     }
   </script>
@@ -143,6 +146,7 @@ const primaryBuyable = !!primaryBuy;
         <label for="exit-lead-email">Email</label>
         <input id="exit-lead-email" name="email" type="email" required placeholder="you@example.com" />
         <button class="btn" type="submit">Send me the cheat code</button>
+        <TurnstileWidget />
       </form>
       <button id="exit-close" class="btn ghost" type="button" style="margin-top:12px;">Close</button>
     </div>

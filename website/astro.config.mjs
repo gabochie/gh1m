@@ -17,13 +17,14 @@ export default defineConfig({
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "connect-src 'self'",
+        "connect-src 'self' https://challenges.cloudflare.com",
+        "frame-src https://challenges.cloudflare.com",
         "img-src 'self' data: https:",
         "font-src 'self' data: https://fonts.gstatic.com",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
-        resources: ["'self'"],
+        resources: ["'self'", "https://challenges.cloudflare.com"],
       },
       styleDirective: {
         resources: [

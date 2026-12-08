@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
 
 const user = Astro.locals.user ?? null;
 const sent = Astro.url.searchParams.get('sent');
@@ -10,6 +11,8 @@ const next = Astro.url.searchParams.get('next') || '/app';
 const errors: Record<string, string> = {
   missing: 'That login link was incomplete. Request a new one.',
   expired: 'That link expired or was already used. Request a new one.',
+  rate: 'Too many login emails requested. Wait a few minutes, then try again.',
+  turnstile: 'The human check failed. Refresh the page and try again.',
 };
 ---
 
@@ -19,7 +22,8 @@ const errors: Record<string, string> = {
       <p class="eyebrow">Member portal</p>
       <h1>Log in. No password.</h1>
       <p style="max-width:52ch">
-        Enter the email you used on Paylead. We send a one-time login link. Click it and you're in.
+        Enter the email you used at checkout (Paylead, Paddle, or manual transfer). We send a one-time login link.
+        Click it and you're in.
       </p>
 
       {sent && <div class="alert ok">Check your email for the login link. It expires in 15 minutes.</div>}
@@ -43,6 +47,7 @@ const errors: Record<string, string> = {
             <label for="email">Email address</label>
             <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
           </div>
+          <TurnstileWidget />
           <button class="btn" type="submit">Email me a login link</button>
           <p class="small muted">
             Bought something? <a href="/activate">Activate your access</a> first. Then log in.
