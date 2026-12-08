@@ -53,12 +53,12 @@ function loginEmailHtml(url: string): string {
 
 const SUBJECT = 'Your gh1m login link';
 
-async function sendViaResend(apiKey: string, from: string, to: string, html: string): Promise<SendResult> {
+async function sendViaResend(apiKey: string, from: string, to: string, html: string, subject = SUBJECT): Promise<SendResult> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ from, to, subject: SUBJECT, html }),
+      body: JSON.stringify({ from, to, subject, html }),
     });
     if (!res.ok) return { ok: false, error: `Resend ${res.status}` };
     return { ok: true };
@@ -68,7 +68,7 @@ async function sendViaResend(apiKey: string, from: string, to: string, html: str
 }
 
 /** Brevo (formerly Sendinblue) transactional email API v3. */
-async function sendViaBrevo(apiKey: string, from: string, to: string, html: string): Promise<SendResult> {
+async function sendViaBrevo(apiKey: string, from: string, to: string, html: string, subject = SUBJECT): Promise<SendResult> {
   const sender = parseFrom(from);
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -81,7 +81,7 @@ async function sendViaBrevo(apiKey: string, from: string, to: string, html: stri
       body: JSON.stringify({
         sender,
         to: [{ email: to }],
-        subject: SUBJECT,
+        subject,
         htmlContent: html,
       }),
     });
@@ -108,6 +108,38 @@ export async function sendMagicLink(email: string, url: string): Promise<SendRes
     return sendViaBrevo(String(e.BREVO_API_KEY), from, email, html);
   }
   return sendViaResend(String(e.RESEND_API_KEY), from, email, html);
+}
+
+export async function sendDeliveryEmail(email: string, opts?: { productKey?: string | null }): Promise<SendResult> {
+  const e = config() as unknown as Record<string, unknown>;
+  const provider = pickProvider(e);
+
+  if (!provider) {
+    console.log(`[email:dev] delivery for ${email}: ${opts?.productKey ?? ''}`);
+    return { ok: true, dev: true };
+  }
+
+  const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
+  const productKey = opts?.productKey ?? null;
+  const productUrl = (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
+  const productLine = productKey ? `<p>This is for your <strong>${productKey}</strong> access — we've approved your purchase.</p>` : '';
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
+      <h2 style="color:#102D27">Your gh1m access is ready</h2>
+      <p>Your purchase was approved${productKey ? ` — <strong>${productKey}</strong> — ` : ''}and your access has been unlocked.</p>
+      <p style="margin:28px 0">
+        <a href="${productUrl}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
+          Go to your product
+        </a>
+      </p>
+      ${productLine}
+      <p style="color:#666;font-size:13px">If you didn't expect this, you can safely ignore this email.</p>
+    </div>`;
+
+  if (provider === 'brevo') {
+    return sendViaBrevo(String(e.BREVO_API_KEY), from, email, html, 'Your gh1m access is ready');
+  }
+  return sendViaResend(String(e.RESEND_API_KEY), from, email, html, 'Your gh1m access is ready');
 }
 
 const PRODUCT_URLS: Record<string, string> = {

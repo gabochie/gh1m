@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { approveUser, grantProduct, suspendUser } from '../../../lib/db';
+import { approveUser, grantProduct, getUserById, suspendUser } from '../../../lib/db';
+import { sendDeliveryEmail } from '../../../lib/email';
 
 const STAFF = ['super_admin', 'staff_admin'];
 
@@ -11,7 +12,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   try {
     data = await request.formData();
   } catch {
-    return new Response('Bad request', { status: 400 });
+    return new Response('Bad Request', { status: 400 });
   }
 
   const userId = String(data.get('user_id') || '').trim();
@@ -22,10 +23,14 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   if (action === 'approve') {
     await approveUser(userId, actor.id);
+    const user = await getUserById(userId);
+    await sendDeliveryEmail(user?.email ?? '', { productKey: productKey || null });
   } else if (action === 'grant') {
     if (!productKey) return redirect('/admin?error=product', 303);
     await grantProduct(userId, productKey, actor.id);
     await approveUser(userId, actor.id);
+    const user = await getUserById(userId);
+    await sendDeliveryEmail(user?.email ?? '', { productKey });
   } else if (action === 'suspend') {
     if (actor.role !== 'super_admin') return new Response('Forbidden', { status: 403 });
     await suspendUser(userId, actor.id);
