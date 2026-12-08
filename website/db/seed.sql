@@ -51,3 +51,11 @@ INSERT OR IGNORE INTO settings (key,value) VALUES
  ('paylead_store_url','[PAYLEAD_STORE_URL]'),
  ('affiliate_url','[PAYLEAD_AFFILIATE_URL]'),
  ('welcome_message','Welcome in. Start with Pages 5–9 today.');
+
+-- ============ BLOG (notes / playbooks around the cheat code) ============
+INSERT OR IGNORE INTO posts (id,slug,title,description,body,pub_date,created_at) VALUES
+ ('post_1','gh1m-ai-cheat-code-launch',
+  'The GH₵1M AI Cheat Code: what we built and why it works',
+  'How the GH₵1,000,000 AI Digital Product Cheat Code was reverse-engineered — the maths, the niche, the AI prompts and the plan behind the 12-page cheat code.',
+  '<p>We started with a simple question: how do you turn an AI subscription into a sellable product?</p><h2>The maths underneath it all</h2><p>GH₵1,000,000 a year breaks down to roughly GH₵2,740 per day, or 28 sales a day at GH₵100. The cheat code is not the maths — it is the practical map around it.</p><h2>Why WhatsApp, not ads</h2><p>The first sales never came from paid ads. They came from status + DMs to people who already trusted you. That is why the core product is WhatsApp-native.</p><h2>What you actually get</h2><p>A 12-page cheat code: the math, niches, copy-paste AI prompts, and first-sales scripts — then a ladder of bigger products beyond it.</p>',
+  strftime('%s','2026-12-08 09:00:00'), unixepoch());

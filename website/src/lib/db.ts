@@ -177,6 +177,27 @@ export async function getProduct(key: string): Promise<ProductRow | null> {
   return db().prepare('SELECT * FROM products WHERE key = ?').bind(key).first<ProductRow>();
 }
 
+/* ---------------- posts (blog) ---------------- */
+
+export interface PostRow {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  body: string;
+  pub_date: number;
+  created_at: number;
+}
+
+export async function listPosts(): Promise<PostRow[]> {
+  const r = await db().prepare('SELECT * FROM posts ORDER BY pub_date DESC').all<PostRow>();
+  return r.results ?? [];
+}
+
+export async function getPost(slug: string): Promise<PostRow | null> {
+  return db().prepare('SELECT * FROM posts WHERE slug = ?').bind(slug).first<PostRow>();
+}
+
 /* ---------------- leads ---------------- */
 
 export interface LeadRow {

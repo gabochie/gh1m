@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPost } from '../../lib/db';
+
+const { slug } = Astro.params;
+const post = slug ? await getPost(slug) : null;
+if (!post) return Astro.redirect('/blog');
+---
+
+<Base title={`${post.title} · gh1m`} description={post.description ?? undefined}>
+  <section class="section">
+    <div class="wrap">
+      <article class="prose">
+        <p class="eyebrow">Blog</p>
+        <h1>{post.title}</h1>
+        <p class="legal-meta">
+          Published {new Date(post.pub_date * 1000).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}
+        </p>
+        <div class="prose-body" set:html={post.body} />
+      </article>
+      <p class="note mt"><a href="/blog">← All posts</a></p>
+    </div>
+  </section>
+</Base>

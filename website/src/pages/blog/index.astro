@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { listPosts } from '../../lib/db';
+
+const posts = await listPosts();
+const formatDate = (ts: number) =>
+  new Date(ts * 1000).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Base title="Blog · gh1m" description="Notes, maths and playbooks from the GH₵1M AI Digital Product Cheat Code.">
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Blog</p>
+      <h1>Notes from the build.</h1>
+      <p class="muted" style="max-width:58ch;margin-top:0">
+        The maths, the experiments and the playbooks behind the GH₵1,000,000 AI cheat code.
+      </p>
+      <div class="stack-list mt">
+        {posts.map((p) => (
+          <article class="card">
+            <h3><a href={`/blog/${p.slug}`}>{p.title}</a></h3>
+            {p.description && <p class="muted" style="margin:0 0 10px">{p.description}</p>}
+            <p class="small muted" style="margin:0">{formatDate(p.pub_date)}</p>
+          </article>
+        ))}
+      </div>
+      {posts.length === 0 && <p class="note mt">No posts yet — check back soon.</p>}
+    </div>
+  </section>
+</Base>
