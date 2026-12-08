@@ -22,6 +22,7 @@ export interface ProductRow {
   blurb: string | null;
   price_ghs: number | null;
   paylead_url: string | null;
+  paddle_url: string | null;
   cover_url: string | null;
   r2_key: string | null;
   visible: number;
@@ -35,6 +36,7 @@ export interface PendingGrantRow {
   product_key: string;
   product_title: string;
   order_ref: string | null;
+  source: string;
   granted_at: number;
 }
 
@@ -63,7 +65,35 @@ export function newId(prefix: string): string {
 }
 
 export function isPlaceholder(url: string | null | undefined): boolean {
-  return !url || url.startsWith('[') || url.includes('PAYLEAD_') || url.includes('PLACEHOLDER');
+  return !url || url.startsWith('[') || url.includes('PAYLEAD_') || url.includes('PADDLE_') || url.includes('PLACEHOLDER');
+}
+
+/* ---------------- commerce: buy options + settings ---------------- */
+
+export type BuyProvider = 'paylead' | 'paddle';
+
+export interface BuyOption {
+  provider: BuyProvider;
+  label: string;
+  url: string;
+}
+
+/** Buy options for a product: Paylead first (if linked), then Paddle (if linked). */
+export function listBuyOptions(product: ProductRow): BuyOption[] {
+  const opts: BuyOption[] = [];
+  if (!isPlaceholder(product.paylead_url)) {
+    opts.push({ provider: 'paylead', label: 'Buy securely on Paylead', url: product.paylead_url! });
+  }
+  if (!isPlaceholder(product.paddle_url)) {
+    opts.push({ provider: 'paddle', label: 'Buy securely on Paddle', url: product.paddle_url! });
+  }
+  return opts;
+}
+
+/** Simple key/value settings reader (e.g. manual_payment_info). */
+export async function getSetting(key: string): Promise<string | null> {
+  const row = await db().prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string | null }>();
+  return row?.value ?? null;
 }
 
 /* ---------------- users ---------------- */
@@ -130,6 +160,22 @@ export async function listPendingGrants(): Promise<PendingGrantRow[]> {
        WHERE g.status = 'pending'
        ORDER BY g.granted_at ASC`
     )
+    .all<PendingGrantRow>();
+  return r.results ?? [];
+}
+
+export async function listPendingGrantsForUser(userId: string): Promise<PendingGrantRow[]> {
+  const r = await db()
+    .prepare(
+      `SELECT g.user_id, u.email, u.status AS user_status, g.product_key,
+              p.title AS product_title, g.order_ref, g.granted_at
+       FROM access_grants g
+       JOIN users u ON u.id = g.user_id
+       LEFT JOIN products p ON p.key = g.product_key
+       WHERE g.user_id = ? AND g.status = 'pending'
+       ORDER BY g.granted_at ASC`
+    )
+    .bind(userId)
     .all<PendingGrantRow>();
   return r.results ?? [];
 }

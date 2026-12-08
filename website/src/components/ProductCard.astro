@@ -1,5 +1,5 @@
 ---
-import { isPlaceholder, type ProductRow } from '../lib/db';
+import { listBuyOptions, type ProductRow } from '../lib/db';
 import { productCover } from '../lib/productImages';
 
 interface Props {
@@ -7,7 +7,9 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const buyable = !isPlaceholder(product.paylead_url);
+const buyOptions = listBuyOptions(product);
+const buyable = buyOptions.length > 0;
+const primary = buyOptions[0];
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 const cover = productCover(product);
 ---
@@ -20,9 +22,9 @@ const cover = productCover(product);
   <p class="small">
     <a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest);margin-right:8px" href={`/products/${product.key}`}>Details</a>
     {buyable ? (
-      <a class="btn small" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely</a>
+      <a class="btn small" href={primary.url} target="_blank" rel="noopener">{primary.provider === 'paddle' ? 'Buy securely on Paddle' : 'Buy securely on Paylead'}</a>
     ) : (
-      <a class="btn small" href={`/products/${product.key}`}>View details</a>
+      <a class="btn small" href={`/products/${product.key}#manual`}>Pay manually</a>
     )}
   </p>
 </article>

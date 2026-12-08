@@ -1,13 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getProduct, isPlaceholder, listProducts } from '../../lib/db';
+import { config, getProduct, getSetting, listBuyOptions, listProducts } from '../../lib/db';
 import { productCover } from '../../lib/productImages';
 
 const { key } = Astro.params;
 const product = key ? await getProduct(key) : null;
 if (!product) return Astro.redirect('/products');
 
-const buyable = !isPlaceholder(product.paylead_url);
+const buyOptions = listBuyOptions(product);
+const manualInfo = await getSetting('manual_payment_info');
+const supportWhatsapp = String((config() as unknown as Record<string, unknown>).SUPPORT_WHATSAPP || '').trim();
+const manualHref = `/products/${product.key}#manual`;
+
 const others = (await listProducts()).filter((p) => p.key !== product.key);
 const price = product.price_ghs ? `GH₵${product.price_ghs}` : '';
 const cover = productCover(product);
@@ -24,11 +28,10 @@ const cover = productCover(product);
           {price && <p class="price" style="font-family:Marcellus,serif;font-size:2rem;color:var(--deep-forest)">{price}</p>}
 
           <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
-            {buyable ? (
-              <a class="btn" href={product.paylead_url!} target="_blank" rel="noopener">Buy securely on Paylead</a>
-            ) : (
-              <span class="btn" aria-disabled="true">Paylead link coming soon</span>
-            )}
+            {buyOptions.map((o) => (
+              <a class="btn" href={o.url} target="_blank" rel="noopener">{o.label}</a>
+            ))}
+            <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href={manualHref}>Pay manually</a>
             <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/activate">Already bought? Activate</a>
           </div>
         </div>
@@ -36,16 +39,31 @@ const cover = productCover(product);
       </div>
 
       <p class="note mt">
-        Digital delivery. Secure checkout on Paylead (MoMo or card). <strong>No income or results are guaranteed.</strong>
+        Digital delivery. Secure checkout on Paylead (MoMo or card), on Paddle, or by manual bank transfer / Mobile Money.
+        <strong>No income or results are guaranteed.</strong>
         See our <a href="/refunds">refunds policy</a> and <a href="/disclaimer">disclaimer</a>.
       </p>
 
-      {!buyable && (
+      {!buyOptions.length && (
         <p class="note mt">
-          This product is being connected to Paylead. Add its link in <code>db/seed.sql</code> or the admin
-          settings before sharing this page.
+          Automated checkout is being connected for this product. You can still pay manually below or via Paddle —
+          see the options above. Add the link in <code>db/seed.sql</code> or the admin settings before sharing this page.
         </p>
       )}
+
+      <div id="manual" class="card" style="margin-top:24px">
+        <h3>Prefer to pay manually?</h3>
+        <p class="muted" style="margin:0 0 12px">
+          Bank transfer or Mobile Money (MTN, Telecel or AirtelTigo). Send proof of payment via WhatsApp and we will
+          unlock your access once confirmed.
+        </p>
+        {manualInfo && !manualInfo.startsWith('[') ? (
+          <pre style="white-space:pre-wrap;background:var(--cream-gold);padding:12px;border-radius:8px;margin:0 0 12px">{manualInfo}</pre>
+        ) : (
+          <p class="muted small" style="margin:0 0 12px">Manual payment details are being set up — contact us on WhatsApp and we will guide you.</p>
+        )}
+        <a class="btn small" href={`https://wa.me/${supportWhatsapp.replace(/[^0-9+]/g, '')}`}>Send proof on WhatsApp</a>
+      </div>
 
       {others.length > 0 && (
         <>

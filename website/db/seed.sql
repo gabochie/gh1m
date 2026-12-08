@@ -20,6 +20,18 @@ INSERT OR IGNORE INTO products (id,key,title,blurb,price_ghs,paylead_url,visible
   'Monthly ready-to-sell product pack + live Q&A. Cancel anytime.',40,
   'https://gh1m.paylead.app/xw6ogv',1,5);
 
+-- ============ COMMERCE FALLBACKS (Paddle + manual payment) ============
+-- Paddle checkout URL per product (alternative / backup checkout).
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_GUIDE]' WHERE key = 'guide';
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_TOOLKIT]' WHERE key = 'toolkit';
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_VAULT]' WHERE key = 'vault';
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_METHOD]' WHERE key = 'method';
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_INNER]' WHERE key = 'inner_circle';
+
+-- Manual payment instructions (bank transfer / Mobile Money) for buyers who prefer not to use checkout.
+INSERT OR REPLACE INTO settings (key, value) VALUES
+  ('manual_payment_info', '[MANUAL_PAYMENT_INFO]');
+
 -- ============ COURSE SHELL (fill video_url / body_md) ============
 INSERT OR IGNORE INTO modules (id,title,summary,position,visible) VALUES
  ('mod_start','Start Here','How to use the portal and get your first result fast.',1,1),
@@ -30,7 +42,7 @@ INSERT OR IGNORE INTO lessons (id,module_id,title,position,video_url,body_md,vis
  ('les_welcome','mod_start','Welcome & quick start',1,NULL,'Start with Pages 5–9. Pick one niche and run the 3 prompts within 24 hours.',1),
  ('les_prompt1','mod_factory','Prompt 1 — find painful problems',1,NULL,'[Paste the product-idea prompt here or embed the walkthrough video.]',1),
  ('les_prompt2','mod_factory','Prompt 2 — write the product',2,NULL,'[Paste Prompt 2 / embed video.]',1),
- ('les_first10','mod_sales','The first 10 sales script',1,NULL,'[Paste the 4-status WhatsApp sequence.]',1);
+ ('les_first10','mod_sales','First 10 sales script',1,NULL,'[Paste the 4-status WhatsApp sequence.]',1);
 
 -- ============ RESOURCES (affiliate + swipe) ============
 INSERT OR IGNORE INTO resources (id,title,category,url,visible,position) VALUES
@@ -50,7 +62,8 @@ INSERT OR IGNORE INTO settings (key,value) VALUES
  ('support_whatsapp','[YOUR_WHATSAPP_NUMBER]'),
  ('paylead_store_url','[PAYLEAD_STORE_URL]'),
  ('affiliate_url','[PAYLEAD_AFFILIATE_URL]'),
- ('welcome_message','Welcome in. Start with Pages 5–9 today.');
+ ('welcome_message','Welcome in. Start with Pages 5–9 today.'),
+ ('manual_payment_info','[MANUAL_PAYMENT_INFO]');
 
 -- ============ BLOG (notes / playbooks around the cheat code) ============
 INSERT OR IGNORE INTO posts (id,slug,title,description,body,pub_date,created_at) VALUES

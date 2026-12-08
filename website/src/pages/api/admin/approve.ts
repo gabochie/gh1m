@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { approveUser, grantProduct, getUserById, suspendUser } from '../../../lib/db';
+import { approveUser, grantProduct, getUserById, listPendingGrantsForUser, suspendUser } from '../../../lib/db';
 import { sendDeliveryEmail } from '../../../lib/email';
 
 const STAFF = ['super_admin', 'staff_admin'];
@@ -22,15 +22,19 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   if (!userId) return redirect('/admin?error=missing', 303);
 
   if (action === 'approve') {
+    const pending = await listPendingGrantsForUser(userId);
     await approveUser(userId, actor.id);
     const user = await getUserById(userId);
-    await sendDeliveryEmail(user?.email ?? '', { productKey: productKey || null });
+    for (const g of pending) {
+      const provider = g.source === 'paddle' ? 'paddle' : g.source === 'code' ? 'manual' : 'paylead';
+      await sendDeliveryEmail(user?.email ?? '', { productKey: g.product_key, provider });
+    }
   } else if (action === 'grant') {
     if (!productKey) return redirect('/admin?error=product', 303);
     await grantProduct(userId, productKey, actor.id);
     await approveUser(userId, actor.id);
     const user = await getUserById(userId);
-    await sendDeliveryEmail(user?.email ?? '', { productKey });
+    await sendDeliveryEmail(user?.email ?? '', { productKey, provider: 'manual' });
   } else if (action === 'suspend') {
     if (actor.role !== 'super_admin') return new Response('Forbidden', { status: 403 });
     await suspendUser(userId, actor.id);

@@ -1,10 +1,12 @@
 ---
 import Portal from '../../layouts/Portal.astro';
-import { isPlaceholder, listModulesWithLessons, listProducts, listResources, listSchedule } from '../../lib/db';
+import { getSetting, isPlaceholder, listModulesWithLessons, listProducts, listResources, listSchedule } from '../../lib/db';
 
 const actor = Astro.locals.user;
 if (!actor) return Astro.redirect('/login');
 if (actor.role !== 'super_admin' && actor.role !== 'staff_admin') return new Response('Forbidden', { status: 403 });
+
+const manualInfo = await getSetting('manual_payment_info');
 
 const [products, modules, resources, schedule] = await Promise.all([
   listProducts(false),
@@ -23,7 +25,7 @@ const [products, modules, resources, schedule] = await Promise.all([
   <h2>Products</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Key</th><th>Title</th><th>Price</th><th>Paylead</th><th>File in R2</th></tr></thead>
+      <thead><tr><th>Key</th><th>Title</th><th>Price</th><th>Paylead</th><th>Paddle</th><th>File in R2</th></tr></thead>
       <tbody>
         {products.map((p) => (
           <tr>
@@ -31,11 +33,18 @@ const [products, modules, resources, schedule] = await Promise.all([
             <td>{p.title}</td>
             <td>{p.price_ghs ? `GH₵${p.price_ghs}` : '—'}</td>
             <td>{isPlaceholder(p.paylead_url) ? <span class="badge pending">missing</span> : <span class="badge active">set</span>}</td>
+            <td>{isPlaceholder(p.paddle_url) ? <span class="badge pending">missing</span> : <span class="badge active">set</span>}</td>
             <td>{p.r2_key ? <code>{p.r2_key}</code> : <span class="muted small">none</span>}</td>
           </tr>
         ))}
       </tbody>
     </table>
+  </div>
+
+  <h2 class="mt">Manual payment info</h2>
+  <div class="card">
+    <h3>Bank transfer / Mobile Money</h3>
+    <p class="muted small" style="margin:0">{manualInfo ? String(manualInfo) : 'Not set.'}</p>
   </div>
 
   <h2 class="mt">Course ({modules.length} modules)</h2>

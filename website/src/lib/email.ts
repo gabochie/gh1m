@@ -1,4 +1,4 @@
-import { config } from './db';
+import { config, getProduct, isPlaceholder } from './db';
 
 export interface SendResult {
   ok: boolean;
@@ -110,23 +110,42 @@ export async function sendMagicLink(email: string, url: string): Promise<SendRes
   return sendViaResend(String(e.RESEND_API_KEY), from, email, html);
 }
 
-export async function sendDeliveryEmail(email: string, opts?: { productKey?: string | null }): Promise<SendResult> {
+async function getDeliveryProductUrl(productKey: string | null, purchaseProvider: 'paylead' | 'paddle' | 'manual'): Promise<string> {
+  if (purchaseProvider === 'paddle') {
+    const product = productKey ? await getProduct(productKey) : null;
+    if (product?.paddle_url && !isPlaceholder(product.paddle_url)) return product.paddle_url;
+    return productKey ? `https://gh1m.gabochie.com/products/${productKey}` : 'https://gh1m.paylead.app/';
+  }
+  if (purchaseProvider === 'manual') {
+    return productKey ? `https://gh1m.gabochie.com/products/${productKey}` : 'https://gh1m.paylead.app/';
+  }
+  return (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
+}
+
+export async function sendDeliveryEmail(email: string, opts?: { productKey?: string | null; provider?: 'paylead' | 'paddle' | 'manual' | null }): Promise<SendResult> {
   const e = config() as unknown as Record<string, unknown>;
   const provider = pickProvider(e);
+  const purchaseProvider = opts?.provider ?? 'paylead';
+  const productKey = opts?.productKey ?? null;
 
   if (!provider) {
-    console.log(`[email:dev] delivery for ${email}: ${opts?.productKey ?? ''}`);
+    console.log(`[email:dev] delivery for ${email}: ${productKey} (${purchaseProvider})`);
     return { ok: true, dev: true };
   }
 
   const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
-  const productKey = opts?.productKey ?? null;
-  const productUrl = (productKey && PRODUCT_URLS[productKey]) || 'https://gh1m.paylead.app/';
-  const productLine = productKey ? `<p>This is for your <strong>${productKey}</strong> access — we've approved your purchase.</p>` : '';
+  const productUrl = await getDeliveryProductUrl(productKey, purchaseProvider);
+  const approvedLine =
+    purchaseProvider === 'paddle'
+      ? '<p>Your Paddle payment was approved — and your access has been unlocked.</p>'
+      : purchaseProvider === 'manual'
+        ? '<p>Your manual payment was approved — and your access has been unlocked.</p>'
+        : `<p>Your purchase was approved${productKey ? ` — <strong>${productKey}</strong> — ` : ''}and your access has been unlocked.</p>`;
+  const productLine = productKey ? `<p>This is for your <strong>${productKey}</strong> access.</p>` : '';
   const html = `
     <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
       <h2 style="color:#102D27">Your gh1m access is ready</h2>
-      <p>Your purchase was approved${productKey ? ` — <strong>${productKey}</strong> — ` : ''}and your access has been unlocked.</p>
+      ${approvedLine}
       <p style="margin:28px 0">
         <a href="${productUrl}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
           Go to your product

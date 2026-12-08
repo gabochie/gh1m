@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { listProducts, isPlaceholder } from '../lib/db';
+import { listBuyOptions, listProducts } from '../lib/db';
 
 const products = await listProducts();
 const primary = products[0];
-const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.paylead_url : '/products';
+const primaryBuy = primary ? listBuyOptions(primary)[0] : null;
+const primaryHref = primaryBuy?.url ?? '/products';
+const primaryBuyable = !!primaryBuy;
 ---
 
 <Base>
@@ -19,7 +21,7 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
         no office, no stock, no ads budget to start.
       </p>
       <div class="actions">
-        <a class="btn" href={primaryHref} target={primary && !isPlaceholder(primary.paylead_url) ? '_blank' : undefined} rel="noopener">
+        <a class="btn" href={primaryHref} target={primaryBuyable ? '_blank' : undefined} rel="noopener">
           Get The Cheat Code
         </a>
         <a class="btn ghost" href="/products">See all products</a>
@@ -51,7 +53,7 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
       <h2>Start with the 12-page cheat code</h2>
       <p style="max-width:60ch">
         The math, the niches, copy-paste AI prompts, and WhatsApp scripts to make your first sales —
-        written for Ghana. MoMo or card checkout on Paylead. You keep what you build.
+        written for Ghana. MoMo or card checkout on Paylead, or on Paddle / by manual bank transfer. You keep what you build.
       </p>
       <div class="grid mt">
         {products.map((product) => <ProductCard product={product} />)}
@@ -74,7 +76,7 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
         </div>
         <div class="card">
           <h3>3. Sell on WhatsApp</h3>
-          <p class="muted">Use the status sequence and DM scripts. Buyers pay on Paylead via MoMo or card. Repeatable, from your phone.</p>
+          <p class="muted">Use the status sequence and DM scripts. Buyers pay on Paylead via MoMo or card, or via Paddle / manual transfer. Repeatable, from your phone.</p>
         </div>
       </div>
     </div>
@@ -88,7 +90,7 @@ const primaryHref = primary && !isPlaceholder(primary.paylead_url) ? primary.pay
         The target is yours to hit or miss — honestly. One sellable product, your words, your phone. No guarantee. Real work.
       </p>
       <div class="actions" style="justify-content:center">
-        <a class="btn" href={primaryHref} target={primary && !isPlaceholder(primary.paylead_url) ? '_blank' : undefined} rel="noopener">Get The Cheat Code</a>
+        <a class="btn" href={primaryHref} target={primaryBuyable ? '_blank' : undefined} rel="noopener">Get The Cheat Code</a>
         <a class="btn ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href="/products">See all products</a>
       </div>
       <p class="note mt">Not ready? <a href="/faq">Read the FAQ</a> · <a href="/affiliate">Earn 50% affiliate</a></p>
