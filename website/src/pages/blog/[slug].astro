@@ -5,6 +5,47 @@ import { getPost } from '../../lib/db';
 const { slug } = Astro.params;
 const post = slug ? await getPost(slug) : null;
 if (!post) return Astro.redirect('/blog');
+
+const published = new Date(post.pub_date * 1000).toISOString();
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: post.description ?? '',
+  datePublished: published,
+  author: { '@type': 'Person', name: 'G. Abochie' },
+  publisher: { '@type': 'Organization', name: 'gh1m' },
+};
+
+const faqs = [
+  {
+    q: 'What is the GH₵1M AI cheat code?',
+    a: 'A 12-page AI playbook: the reverse-engineered maths, niches, copy-paste AI prompts and first-sales WhatsApp scripts that help you build and sell an AI product.',
+  },
+  {
+    q: 'How much does the AI cheat code cost?',
+    a: 'GH₵100 via Paylink (MoMo or card). The underlying math target is about GH₵2,740 per day, or 28 sales a day at GH₵100.',
+  },
+  {
+    q: 'Do I need AI experience or coding skills?',
+    a: 'No. The AI prompts are copy-paste; you adapt them into your own voice. No coding experience is needed.',
+  },
+  {
+    q: 'How do I get started with the AI cheat code?',
+    a: 'Buy the cheat code on Paylink through the products page, then activate your access with the same email you used at checkout.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 
 <Base title={`${post.title} · gh1m`} description={post.description ?? undefined}>
@@ -19,6 +60,9 @@ if (!post) return Astro.redirect('/blog');
         <div class="prose-body" set:html={post.body} />
       </article>
       <p class="note mt"><a href="/blog">← All posts</a></p>
+
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(articleLd)} />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
     </div>
   </section>
 </Base>
