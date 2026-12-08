@@ -22,15 +22,17 @@ INSERT OR IGNORE INTO products (id,key,title,blurb,price_ghs,paylead_url,visible
 
 -- ============ COMMERCE FALLBACKS (Paddle + manual payment) ============
 -- Paddle checkout URL per product (alternative / backup checkout).
-UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_GUIDE]' WHERE key = 'guide';
-UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_TOOLKIT]' WHERE key = 'toolkit';
-UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_VAULT]' WHERE key = 'vault';
-UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_METHOD]' WHERE key = 'method';
-UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_INNER]' WHERE key = 'inner_circle';
-
--- Manual payment instructions (bank transfer / Mobile Money) for buyers who prefer not to use checkout.
-INSERT OR REPLACE INTO settings (key, value) VALUES
-  ('manual_payment_info', '[MANUAL_PAYMENT_INFO]');
+-- Only fill in a placeholder; never overwrite a real URL you configured later.
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_GUIDE]'
+  WHERE key = 'guide' AND (paddle_url IS NULL OR paddle_url LIKE '[%');
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_TOOLKIT]'
+  WHERE key = 'toolkit' AND (paddle_url IS NULL OR paddle_url LIKE '[%');
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_VAULT]'
+  WHERE key = 'vault' AND (paddle_url IS NULL OR paddle_url LIKE '[%');
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_METHOD]'
+  WHERE key = 'method' AND (paddle_url IS NULL OR paddle_url LIKE '[%');
+UPDATE products SET paddle_url = '[PADDLE_CHECKOUT_URL_INNER]'
+  WHERE key = 'inner_circle' AND (paddle_url IS NULL OR paddle_url LIKE '[%');
 
 -- ============ COURSE SHELL (fill video_url / body_md) ============
 INSERT OR IGNORE INTO modules (id,title,summary,position,visible) VALUES
