@@ -27,6 +27,12 @@ declare global {
     TURNSTILE_SECRET_KEY?: string;
     /** Optional token for an external cron service to trigger maintenance cleanup. */
     MAINTENANCE_TOKEN?: string;
+    /** Paddle Billing webhook signing secret (Paddle-Signature header). */
+    PADDLE_WEBHOOK_SECRET?: string;
+    /** Optional Paddle API key, used to look up buyer email from customer_id. */
+    PADDLE_API_KEY?: string;
+    /** Optional HMAC secret for Paylead/generic payment webhooks. */
+    PAYLEAD_WEBHOOK_SECRET?: string;
     /** Dummy-by-default social links; set to real profile URLs to replace. */
     SOCIAL_INSTAGRAM?: string;
     SOCIAL_TIKTOK?: string;

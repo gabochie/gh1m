@@ -25,6 +25,8 @@ export interface ProductRow {
   price_ghs: number | null;
   paylead_url: string | null;
   paddle_url: string | null;
+  /** Paddle Billing price id (`pri_...`), used to auto-match webhooks. */
+  paddle_price_id: string | null;
   cover_url: string | null;
   r2_key: string | null;
   visible: number;
@@ -246,6 +248,15 @@ export async function getProduct(key: string): Promise<ProductRow | null> {
   return db().prepare('SELECT * FROM products WHERE key = ?').bind(key).first<ProductRow>();
 }
 
+/** Auto-match a Paddle Billing webhook to a product by price id. */
+export async function getProductByPaddlePrice(priceId: string): Promise<ProductRow | null> {
+  if (!priceId) return null;
+  return db()
+    .prepare('SELECT * FROM products WHERE paddle_price_id = ?')
+    .bind(priceId)
+    .first<ProductRow>();
+}
+
 /* ---------------- posts (blog) ---------------- */
 
 export interface PostRow {
@@ -275,6 +286,10 @@ export interface LeadRow {
   source: string;
   product_key: string | null;
   created_at: number;
+  /** 0 = welcome sent, 1 = day-2 sent, 2 = day-7 sent. */
+  nurture_stage?: number;
+  last_nurtured_at?: number | null;
+  unsubscribed_at?: number | null;
   /** True when this call created the lead (used to avoid duplicate welcome emails). */
   is_new?: boolean;
 }
@@ -302,6 +317,100 @@ export async function getLeadByEmail(email: string): Promise<LeadRow | null> {
   return db().prepare('SELECT * FROM leads WHERE email = ?').bind(email).first<LeadRow>();
 }
 
+/** Leads whose nurture email is due (old enough, not unsubscribed, not yet sent). */
+export async function listLeadsDueForNurture(
+  stage: number,
+  dueBefore: number,
+  limit = 50
+): Promise<LeadRow[]> {
+  const r = await db()
+    .prepare(
+      `SELECT * FROM leads
+       WHERE unsubscribed_at IS NULL AND nurture_stage = ?
+         AND (CASE WHEN ? = 0 THEN created_at ELSE COALESCE(last_nurtured_at, created_at) END) <= ?
+       ORDER BY created_at ASC LIMIT ?`
+    )
+    .bind(stage, stage, dueBefore, limit)
+    .all<LeadRow>();
+  return r.results ?? [];
+}
+
+export async function markLeadNurtured(id: string, stage: number): Promise<void> {
+  await db()
+    .prepare('UPDATE leads SET nurture_stage = ?, last_nurtured_at = ? WHERE id = ?')
+    .bind(stage, now(), id)
+    .run();
+}
+
+export async function unsubscribeLead(email: string): Promise<void> {
+  await db()
+    .prepare('UPDATE leads SET unsubscribed_at = ? WHERE email = ? AND unsubscribed_at IS NULL')
+    .bind(now(), email)
+    .run();
+}
+
+export interface LeadSegmentRow {
+  source: string;
+  total: number;
+  unsubscribed: number;
+}
+
+export async function listLeadSegments(): Promise<LeadSegmentRow[]> {
+  const r = await db()
+    .prepare(
+      `SELECT source,
+              COUNT(*) AS total,
+              SUM(CASE WHEN unsubscribed_at IS NOT NULL THEN 1 ELSE 0 END) AS unsubscribed
+       FROM leads GROUP BY source ORDER BY total DESC`
+    )
+    .all<LeadSegmentRow>();
+  return r.results ?? [];
+}
+
+export async function listNurtureSummary(): Promise<Array<{ stage: number; count: number }>> {
+  const r = await db()
+    .prepare(
+      `SELECT nurture_stage AS stage, COUNT(*) AS count
+       FROM leads WHERE unsubscribed_at IS NULL GROUP BY nurture_stage ORDER BY nurture_stage ASC`
+    )
+    .all<{ stage: number; count: number }>();
+  return r.results ?? [];
+}
+
+export async function countNewLeads(since: number): Promise<number> {
+  const row = await db()
+    .prepare('SELECT COUNT(*) AS count FROM leads WHERE created_at >= ?')
+    .bind(since)
+    .first<{ count: number }>();
+  return row?.count ?? 0;
+}
+
+export interface LeadExportFilter {
+  source?: string;
+  productKey?: string;
+  includeUnsubscribed?: boolean;
+}
+
+/** Exportable lead list (CSV / segment hand-off to Brevo). */
+export async function listLeadsForExport(filter: LeadExportFilter = {}, limit = 5000): Promise<LeadRow[]> {
+  const where: string[] = [];
+  const args: unknown[] = [];
+  if (filter.source) {
+    where.push('source = ?');
+    args.push(filter.source);
+  }
+  if (filter.productKey) {
+    where.push('product_key = ?');
+    args.push(filter.productKey);
+  }
+  if (!filter.includeUnsubscribed) where.push('unsubscribed_at IS NULL');
+  const sql = `SELECT * FROM leads ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+               ORDER BY created_at DESC LIMIT ?`;
+  args.push(limit);
+  const r = await db().prepare(sql).bind(...args).all<LeadRow>();
+  return r.results ?? [];
+}
+
 /* ---------------- grants ---------------- */
 
 export type GrantedProduct = ProductRow & { grant_status: GrantStatus };
@@ -324,6 +433,19 @@ export async function hasGrant(userId: string, productKey: string): Promise<bool
   const row = await db()
     .prepare("SELECT 1 AS ok FROM access_grants WHERE user_id = ? AND product_key = ? AND status = 'active'")
     .bind(userId, productKey)
+    .first<{ ok: number }>();
+  return !!row;
+}
+
+/** True when this email already has active access — used to stop nurture upsells. */
+export async function hasAnyActiveGrant(email: string): Promise<boolean> {
+  const row = await db()
+    .prepare(
+      `SELECT 1 AS ok FROM access_grants g
+       JOIN users u ON u.id = g.user_id
+       WHERE u.email = ? AND g.status = 'active' LIMIT 1`
+    )
+    .bind(email)
     .first<{ ok: number }>();
   return !!row;
 }
@@ -499,4 +621,135 @@ export async function audit(actorId: string | null, action: string, target: stri
     .prepare('INSERT INTO audit_log (id, actor_id, action, target, meta) VALUES (?, ?, ?, ?, ?)')
     .bind(newId('log'), actorId, action, target, meta)
     .run();
+}
+
+export interface AuditLogRow {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: string;
+  target: string | null;
+  meta: string | null;
+  created_at: number;
+}
+
+export interface AuditFilter {
+  q?: string;
+  action?: string;
+  days?: number;
+  limit?: number;
+}
+
+/** Admin audit view: filtered, newest first. */
+export async function listAuditLog(filter: AuditFilter = {}): Promise<AuditLogRow[]> {
+  const where: string[] = [];
+  const args: unknown[] = [];
+
+  if (filter.q) {
+    where.push('(a.action LIKE ? OR a.target LIKE ? OR a.meta LIKE ? OR u.email LIKE ?)');
+    const like = `%${filter.q}%`;
+    args.push(like, like, like, like);
+  }
+  if (filter.action) {
+    where.push('a.action = ?');
+    args.push(filter.action);
+  }
+  if (filter.days && filter.days > 0) {
+    where.push('a.created_at >= ?');
+    args.push(now() - filter.days * 86400);
+  }
+
+  const limit = Math.min(Math.max(filter.limit ?? 200, 1), 5000);
+  args.push(limit);
+
+  const r = await db()
+    .prepare(
+      `SELECT a.*, u.email AS actor_email
+       FROM audit_log a LEFT JOIN users u ON u.id = a.actor_id
+       ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+       ORDER BY a.created_at DESC LIMIT ?`
+    )
+    .bind(...args)
+    .all<AuditLogRow>();
+  return r.results ?? [];
+}
+
+export async function listAuditActions(): Promise<string[]> {
+  const r = await db().prepare('SELECT DISTINCT action FROM audit_log ORDER BY action ASC').all<{ action: string }>();
+  return (r.results ?? []).map((row) => row.action);
+}
+
+/* ---------------- webhooks ---------------- */
+
+/**
+ * Reserve a provider event id. Returns false when it was already processed,
+ * which makes webhook retries safe.
+ */
+export async function claimWebhookEvent(id: string, provider: string, eventType: string): Promise<boolean> {
+  const res = await db()
+    .prepare('INSERT OR IGNORE INTO webhook_events (id, provider, event_type) VALUES (?, ?, ?)')
+    .bind(id, provider, eventType)
+    .run();
+  return (res.meta?.changes ?? 0) > 0;
+}
+
+export async function finishWebhookEvent(id: string, status: string, message: string | null = null): Promise<void> {
+  await db()
+    .prepare('UPDATE webhook_events SET status = ?, message = ? WHERE id = ?')
+    .bind(status, message, id)
+    .run();
+}
+
+/** Drop a reservation so a failed event can be retried by the provider. */
+export async function releaseWebhookEvent(id: string): Promise<void> {
+  await db().prepare('DELETE FROM webhook_events WHERE id = ?').bind(id).run();
+}
+
+export interface WebhookEventRow {
+  id: string;
+  provider: string;
+  event_type: string;
+  status: string;
+  message: string | null;
+  created_at: number;
+}
+
+export async function listRecentWebhookEvents(limit = 20): Promise<WebhookEventRow[]> {
+  const r = await db()
+    .prepare(
+      `SELECT id, provider, event_type, status, message, created_at
+       FROM webhook_events ORDER BY created_at DESC LIMIT ?`
+    )
+    .bind(limit)
+    .all<WebhookEventRow>();
+  return r.results ?? [];
+}
+
+/* ---------------- first-party events ---------------- */
+
+/** Privacy-friendly conversion event (no cookies, no personal data). */
+export async function trackEvent(
+  name: string,
+  path: string | null = null,
+  meta: Record<string, unknown> | null = null
+): Promise<void> {
+  try {
+    await db()
+      .prepare('INSERT INTO events (id, name, path, meta) VALUES (?, ?, ?, ?)')
+      .bind(newId('evt'), name, path, meta ? JSON.stringify(meta) : null)
+      .run();
+  } catch {
+    // Analytics must never break a request (e.g. before the migration is applied).
+  }
+}
+
+export async function eventSummary(since: number, limit = 30): Promise<Array<{ name: string; count: number }>> {
+  const r = await db()
+    .prepare(
+      `SELECT name, COUNT(*) AS count FROM events
+       WHERE created_at >= ? GROUP BY name ORDER BY count DESC LIMIT ?`
+    )
+    .bind(since, limit)
+    .all<{ name: string; count: number }>();
+  return r.results ?? [];
 }

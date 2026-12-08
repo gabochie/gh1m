@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createLoginToken, normalizeEmail } from '../../lib/auth';
-import { ensureUser, getProduct, upsertPendingGrant, type GrantSource } from '../../lib/db';
+import { ensureUser, getProduct, trackEvent, upsertPendingGrant, type GrantSource } from '../../lib/db';
 import { sendMagicLink } from '../../lib/email';
 import { clientIp, isSameOrigin, logEvent, rateLimit } from '../../lib/security';
 import { verifyTurnstile } from '../../lib/turnstile';
@@ -49,6 +49,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   link.searchParams.set('next', '/app');
 
   const result = await sendMagicLink(email, link.toString());
+  await trackEvent('activation.requested', '/activate', { product: productKey, source });
   logEvent('activate.created', {
     product: productKey,
     source,

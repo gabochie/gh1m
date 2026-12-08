@@ -10,6 +10,7 @@ import {
   providerFromSource,
   setManualClaimStatus,
   suspendUser,
+  trackEvent,
   upsertPendingGrant,
 } from '../../../lib/db';
 import { sendDeliveryEmail } from '../../../lib/email';
@@ -42,6 +43,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
     if (action === 'claim-reject') {
       await setManualClaimStatus(claim.id, 'rejected', actor.id);
+      await trackEvent('claim.rejected', '/api/admin/approve', { product: claim.product_key });
       logEvent('claim.rejected', { claim: claim.id, actor: actor.id });
       return redirect('/admin?ok=claim-rejected', 303);
     }
@@ -55,6 +57,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     await approveUser(user.id, actor.id);
     await setManualClaimStatus(claim.id, 'approved', actor.id);
     await sendDeliveryEmail(claim.email, { productKey: claim.product_key, provider: 'manual' });
+    await trackEvent('claim.approved', '/api/admin/approve', { product: claim.product_key });
     logEvent('claim.approved', { claim: claim.id, actor: actor.id, product: claim.product_key });
     return redirect('/admin?ok=claim-approved', 303);
   }
@@ -70,6 +73,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       await sendDeliveryEmail(user?.email ?? '', { productKey: g.product_key, provider });
     }
     logEvent('grant.approved', { actor: actor.id, user: userId, count: pending.length });
+    await trackEvent('grant.approved', '/api/admin/approve', { count: pending.length });
   } else if (action === 'grant') {
     if (!productKey) return redirect('/admin?error=product', 303);
     await grantProduct(userId, productKey, actor.id, 'manual');

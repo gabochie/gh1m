@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { saveLead } from '../../lib/db';
+import { saveLead, trackEvent } from '../../lib/db';
 import { sendLeadEmail } from '../../lib/email';
 import { normalizeEmail } from '../../lib/auth';
 import { clientIp, isSameOrigin, logEvent, rateLimit } from '../../lib/security';
@@ -44,6 +44,7 @@ export const POST: APIRoute = async ({ request }) => {
       emailResult = await sendLeadEmail(email, { productKey: lead.product_key });
       logEvent('leads.welcome_sent', { ok: emailResult.ok, dev: !!emailResult.dev, error: emailResult.error ?? null });
     }
+    await trackEvent(lead.is_new ? 'lead.created' : 'lead.repeated', '/api/leads', { source });
     return json({ ok: true, id: lead.id, new: !!lead.is_new });
   } catch (err) {
     logEvent('leads.save_error', { error: err instanceof Error ? err.message : 'unknown' });

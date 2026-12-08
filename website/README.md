@@ -45,7 +45,19 @@ Live: <https://gh1m.gabochie.com>
 - Pending manual claims queue
 - Member list and suspend action
 - Maintenance button (cleans expired sessions/tokens/rate limits)
+- **Growth** page: funnel events, lead segments, nurture controls, webhook log,
+  Paddle price mapping and CSV exports
+- **Audit** page: searchable/filterable audit log with CSV export
 - Read-only content overview
+
+**Growth & automation**
+- Day-2 and day-7 lead nurture emails with signed one-click unsubscribe
+- Paddle Billing webhook (`transaction.completed`, `subscription.activated`)
+  auto-grants access and sends delivery email
+- Optional Paylead/generic signed webhook (HMAC) with the same grant path
+- First-party funnel events stored in D1 (no cookies, no third-party pixels)
+- `npm run backup` exports D1 and lists R2; optional daily GitHub Action runs
+  cleanup + nurture
 
 ## Routes
 
@@ -64,6 +76,11 @@ Live: <https://gh1m.gabochie.com>
 | `/api/manual-claim` | Manual payment claim |
 | `/api/admin/approve` | Approve/grant/suspend + claim approve/reject |
 | `/api/admin/maintenance` | Cleanup expired rows |
+| `/api/admin/export` | CSV export (leads or audit) |
+| `/api/cron/nurture` | Send due nurture emails (token or staff) |
+| `/api/webhooks/paddle` | Paddle Billing webhook |
+| `/api/webhooks/paylead` | Optional signed Paylead/generic webhook |
+| `/api/unsubscribe` | Signed one-click unsubscribe |
 | `/api/auth/*` | Request/verify/logout |
 
 ## Local development
@@ -87,6 +104,7 @@ npm run test:e2e               # playwright smoke tests
 npm run build                  # production build
 npm run db:migrate:remote      # apply D1 migrations to production
 npm run db:seed:remote         # seed production (safe to re-run)
+npm run backup                 # D1 export + R2 listing (Windows PowerShell)
 npm run deploy                 # build is required first: wrangler deploy
 ```
 
@@ -104,12 +122,16 @@ See `.env.example`. Key variables:
 | `SUPPORT_WHATSAPP` | yes | Used for WhatsApp links |
 | `PUBLIC_TURNSTILE_SITE_KEY` | optional | Widget renders only with both keys |
 | `TURNSTILE_SECRET_KEY` | optional | Server-side verification |
-| `MAINTENANCE_TOKEN` | optional | External cron cleanup token |
+| `MAINTENANCE_TOKEN` | optional | External cron cleanup + nurture token |
+| `PADDLE_WEBHOOK_SECRET` | optional | Paddle webhook signature secret |
+| `PADDLE_API_KEY` | optional | Paddle API key for buyer-email lookup |
+| `PAYLEAD_WEBHOOK_SECRET` | optional | HMAC secret for generic Paylead webhook |
 | `SOCIAL_*` | optional | Links hidden until set |
 
 Commerce data lives in **D1**, not env:
 
 - `products.paddle_url` — Paddle checkout URL per product
+- `products.paddle_price_id` — Paddle `pri_…` id for automatic webhook grants
 - `settings.manual_payment_info` — bank/MoMo instructions
 
 ## Database
@@ -121,6 +143,7 @@ Migrations are in `db/migrations/` and are applied in order:
 - `0003_posts.sql` — blog posts
 - `0004_commerce.sql` — `products.paddle_url`
 - `0005_fixes.sql` — Paddle grant source, manual claims, rate limits
+- `0006_growth.sql` — nurture fields, Paddle price ids, webhook events, events
 
 ```bash
 npm run db:migrate:local
@@ -151,6 +174,11 @@ Production deploy is gated by the repository variable `DEPLOY_ENABLED=true`.
 - Security headers + Astro hash-based CSP; Turnstile origins are allowed.
 - State-changing POSTs enforce a same-origin check.
 - Login / activate / leads / claims are rate-limited in D1.
+- Paddle webhooks require a valid `Paddle-Signature` (5-minute replay window);
+  Paylead/generic webhooks require an HMAC of the raw body.
+- Webhook event ids are stored so provider retries cannot double-grant.
+- Unsubscribe links are HMAC-signed; marketing email is never sent without one
+  when `SESSION_SECRET` is missing.
 - All D1 queries are parameterized.
 - Approved/suspended actions are written to `audit_log`.
 
@@ -158,7 +186,8 @@ Production deploy is gated by the repository variable `DEPLOY_ENABLED=true`.
 
 These cannot be completed from code alone:
 
-1. **Paddle**: create checkout links and set `products.paddle_url` for each product.
+1. **Paddle**: create checkout links and set `products.paddle_url`; add the
+   `pri_…` price id to `products.paddle_price_id` to enable webhook auto-grants.
 2. **Manual payment**: replace `[MANUAL_PAYMENT_INFO]` in `settings.manual_payment_info`.
 3. **Turnstile**: create a widget and set both keys; redeploy.
 4. **Social links**: set `SOCIAL_*` variables (or leave them hidden).
@@ -166,12 +195,23 @@ These cannot be completed from code alone:
    the app role check.
 6. **Monitoring**: Workers Logs are enabled (`observability`); connect alerts or
    Sentry for error tracking.
-7. **Cron cleanup** (optional): call `POST /api/admin/maintenance` with
-   `x-maintenance-token` from an external scheduler, or run it from the admin UI.
+7. **Scheduler** (recommended): set `MAINTENANCE_TOKEN` as a Worker secret and a
+   GitHub repository secret. The `maintenance` workflow then runs cleanup +
+   nurture daily. Without it, use the admin buttons.
+8. **Webhooks**: set `PADDLE_WEBHOOK_SECRET` and add
+   `https://gh1m.gabochie.com/api/webhooks/paddle` in Paddle. Optionally set
+   `PADDLE_API_KEY` so buyer email can be looked up from `customer_id`.
+   For Paylead, only enable `PAYLEAD_WEBHOOK_SECRET` if your plan can POST the
+   documented signed JSON contract.
+9. **Backups**: run `npm run backup` monthly and store the export off Cloudflare;
+   do one restore drill into a scratch D1 database.
 
 ## Known limits
 
-- Approval is manual until Paylead/Paddle webhooks are enabled.
+- Paddle webhooks make approval automatic; Paylead stays manual unless the
+  signed generic webhook is available on your plan. The admin queue remains the
+  safe fallback.
 - Portfolio/blog content should be reviewed for accuracy and helpfulness before
   publishing (Google helpful-content / E-E-A-T).
-- No automated backup/export routine; D1/R2 durability relies on Cloudflare.
+- Backups are scripted but not scheduled by Cloudflare. Add `npm run backup` to
+  your own routine or a private CI job.

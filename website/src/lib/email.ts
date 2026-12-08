@@ -53,12 +53,19 @@ function loginEmailHtml(url: string): string {
 
 const SUBJECT = 'Your gh1m login link';
 
-async function sendViaResend(apiKey: string, from: string, to: string, html: string, subject = SUBJECT): Promise<SendResult> {
+async function sendViaResend(
+  apiKey: string,
+  from: string,
+  to: string,
+  html: string,
+  subject = SUBJECT,
+  headers?: Record<string, string>
+): Promise<SendResult> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ from, to, subject, html }),
+      body: JSON.stringify({ from, to, subject, html, ...(headers ? { headers } : {}) }),
     });
     if (!res.ok) return { ok: false, error: `Resend ${res.status}` };
     return { ok: true };
@@ -68,7 +75,14 @@ async function sendViaResend(apiKey: string, from: string, to: string, html: str
 }
 
 /** Brevo (formerly Sendinblue) transactional email API v3. */
-async function sendViaBrevo(apiKey: string, from: string, to: string, html: string, subject = SUBJECT): Promise<SendResult> {
+async function sendViaBrevo(
+  apiKey: string,
+  from: string,
+  to: string,
+  html: string,
+  subject = SUBJECT,
+  headers?: Record<string, string>
+): Promise<SendResult> {
   const sender = parseFrom(from);
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -83,6 +97,7 @@ async function sendViaBrevo(apiKey: string, from: string, to: string, html: stri
         to: [{ email: to }],
         subject,
         htmlContent: html,
+        ...(headers ? { headers } : {}),
       }),
     });
     if (!res.ok) return { ok: false, error: `Brevo ${res.status}` };
@@ -205,7 +220,12 @@ export async function sendLeadEmail(email: string, opts?: { productKey?: string 
 
 /* ---------------- manual payment claim emails ---------------- */
 
-async function sendTransactional(to: string, subject: string, html: string): Promise<SendResult> {
+async function sendTransactional(
+  to: string,
+  subject: string,
+  html: string,
+  headers?: Record<string, string>
+): Promise<SendResult> {
   const e = config() as unknown as Record<string, unknown>;
   const provider = pickProvider(e);
   if (!provider) {
@@ -213,8 +233,8 @@ async function sendTransactional(to: string, subject: string, html: string): Pro
     return { ok: true, dev: true };
   }
   const from = (typeof e.EMAIL_FROM === 'string' && e.EMAIL_FROM.trim()) || 'G. Abochie <gh1m@gabochie.com>';
-  if (provider === 'brevo') return sendViaBrevo(String(e.BREVO_API_KEY), from, to, html, subject);
-  return sendViaResend(String(e.RESEND_API_KEY), from, to, html, subject);
+  if (provider === 'brevo') return sendViaBrevo(String(e.BREVO_API_KEY), from, to, html, subject, headers);
+  return sendViaResend(String(e.RESEND_API_KEY), from, to, html, subject, headers);
 }
 
 function escapeHtml(value: string): string {
@@ -280,4 +300,78 @@ export async function sendOwnerClaimEmail(opts: {
       </p>
     </div>`;
   return sendTransactional(to, `Manual claim — ${opts.productKey || 'product'} — ${opts.buyerEmail}`, html);
+}
+
+/* ---------------- lead nurture ---------------- */
+
+const SITE = 'https://gh1m.gabochie.com';
+
+/**
+ * Day-2 and day-7 follow-ups for people who opted in but have not bought yet.
+ * Content is deliberately practical and hype-free (Google helpful-content /
+ * E-E-A-T: first-hand steps, no income guarantees).
+ */
+export async function sendNurtureEmail(
+  email: string,
+  day: 2 | 7,
+  opts: { productKey?: string | null; unsubscribeUrl?: string | null } = {}
+): Promise<SendResult> {
+  const productKey = opts.productKey ?? null;
+  const productUrl = productKey ? `${SITE}/products/${encodeURIComponent(productKey)}` : `${SITE}/products`;
+  const blogUrl = `${SITE}/blog`;
+  const unsubscribe = opts.unsubscribeUrl?.trim();
+
+  const footer = unsubscribe
+    ? `<p style="color:#888;font-size:12px;margin-top:24px">You are getting this because you asked for the gh1m cheat code. <a href="${unsubscribe}" style="color:#888">Unsubscribe in one click</a>.</p>`
+    : `<p style="color:#888;font-size:12px;margin-top:24px">You are getting this because you asked for the gh1m cheat code. Reply with “stop” if you would rather not get these emails.</p>`;
+
+  const subject =
+    day === 2 ? 'One small step for your first GH₵1,000' : 'Your next step (and what I would ignore)';
+
+  const body =
+    day === 2
+      ? `
+      <h2 style="color:#102D27">Pick one offer, not five</h2>
+      <p>Most people stall because they are collecting ideas instead of shipping one. This week, choose a single outcome you can help someone reach.</p>
+      <ol style="padding-left:20px;line-height:1.6">
+        <li><strong>Who is it for?</strong> Be specific: “new freelancers in Accra”, not “everyone”.</li>
+        <li><strong>What changes for them?</strong> Write the result in one sentence, without promising a number.</li>
+        <li><strong>What proof can you show?</strong> A sample, a checklist, a short walkthrough — something they can see.</li>
+      </ol>
+      <p>Then publish a simple page or message that explains it. You can improve it after one real person responds.</p>
+      <p style="margin:26px 0">
+        <a href="${blogUrl}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
+          Read the free breakdown
+        </a>
+      </p>`
+      : `
+      <h2 style="color:#102D27">The next step is distribution</h2>
+      <p>If you already have an offer, the bottleneck is usually not the product — it is repetition. Pick one channel you can keep using for two weeks and share the same useful idea in different formats.</p>
+      <ul style="padding-left:20px;line-height:1.6">
+        <li>Answer one real question people ask you.</li>
+        <li>Show the process, not just the result.</li>
+        <li>Invite a reply or a WhatsApp message when they want help.</li>
+      </ul>
+      <p>If you want the full system — the templates, the maths and the delivery workflow — the guide is here. Read the details first and only buy if it fits what you are doing.</p>
+      <p style="margin:26px 0">
+        <a href="${productUrl}" style="background:#102D27;color:#CFB560;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">
+          See the guide
+        </a>
+      </p>
+      <p>Not ready? That is fine. The free articles stay free.</p>`;
+
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1f2937">
+      ${body}
+      ${footer}
+    </div>`;
+
+  const headers = unsubscribe
+    ? {
+        'List-Unsubscribe': `<${unsubscribe}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      }
+    : undefined;
+
+  return sendTransactional(email, subject, html, headers);
 }

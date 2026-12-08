@@ -1,0 +1,43 @@
+name: maintenance
+
+# Daily housekeeping + lead nurture without relying on the Workers cron adapter:
+#   - delete expired sessions / login tokens / rate-limit rows
+#   - send due day-2 and day-7 follow-up emails
+#
+# Requires the repository secret MAINTENANCE_TOKEN to match the Worker secret of
+# the same name. Without it the job exits successfully with a notice, so the
+# schedule never spams failures before setup is finished.
+
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+      SITE: https://gh1m.gabochie.com
+    steps:
+      - name: Skip when not configured
+        if: ${{ env.MAINTENANCE_TOKEN == '' }}
+        run: echo "::notice::MAINTENANCE_TOKEN is not set; skipping housekeeping and nurture."
+      - name: Cleanup expired rows
+        if: ${{ env.MAINTENANCE_TOKEN != '' }}
+        run: |
+          curl -fsS -X POST "$SITE/api/admin/maintenance" \
+            -H "x-maintenance-token: $MAINTENANCE_TOKEN"
+      - name: Send due nurture emails
+        if: ${{ env.MAINTENANCE_TOKEN != '' }}
+        run: |
+          curl -fsS -X POST "$SITE/api/cron/nurture?limit=50" \
+            -H "x-maintenance-token: $MAINTENANCE_TOKEN"

@@ -27,3 +27,7 @@ website/test-results/
 *.log
 .DS_Store
 Thumbs.db
+
+# Backups (never commit database exports)
+backups/
+website/backups/

@@ -1,0 +1,208 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import {
+  countNewLeads,
+  eventSummary,
+  isPlaceholder,
+  listLeadSegments,
+  listNurtureSummary,
+  listProducts,
+  listRecentWebhookEvents,
+} from '../../lib/db';
+
+const actor = Astro.locals.user;
+if (!actor) return Astro.redirect('/login');
+if (actor.role !== 'super_admin' && actor.role !== 'staff_admin') return new Response('Forbidden', { status: 403 });
+
+const now = Math.floor(Date.now() / 1000);
+const [segments, nurture, newLeads7d, events, webhooks, products] = await Promise.all([
+  listLeadSegments(),
+  listNurtureSummary(),
+  countNewLeads(now - 7 * 86400),
+  eventSummary(now - 30 * 86400),
+  listRecentWebhookEvents(12),
+  listProducts(false),
+]);
+
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+
+const totalLeads = segments.reduce((sum, row) => sum + Number(row.total || 0), 0);
+const unsubscribed = segments.reduce((sum, row) => sum + Number(row.unsubscribed || 0), 0);
+const activeLeads = Math.max(totalLeads - unsubscribed, 0);
+
+const stageCount = new Map<number, number>();
+for (const row of nurture) stageCount.set(Number(row.stage), Number(row.count));
+const stageLabel = ['Welcome sent', 'Day-2 sent', 'Day-7 sent (complete)'];
+
+const eventCount = new Map<string, number>();
+for (const row of events) eventCount.set(row.name, Number(row.count));
+const funnel = [
+  ['Lead captured', 'lead.created'],
+  ['Activation requested', 'activation.requested'],
+  ['Manual claim filed', 'claim.requested'],
+  ['Manual claim approved', 'claim.approved'],
+  ['Paddle purchase (webhook)', 'purchase.paddle'],
+  ['Paylead purchase (webhook)', 'purchase.paylead'],
+  ['Nurture email sent', 'nurture.sent'],
+] as const;
+
+const when = (s: number) => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 16);
+const exportAll = '/api/admin/export?type=leads';
+---
+<Portal title="Growth" kind="admin">
+  {ok === 'nurture' && (
+    <div class="alert ok">Nurture run finished. Check the stage counts below and <code>wrangler tail</code> for per-email logs.</div>
+  )}
+  {error === 'nurture' && (
+    <div class="alert err">Nurture run failed. Check the Worker logs for <code>nurture.error</code>.</div>
+  )}
+
+  <p class="muted">
+    First-party growth view. No cookies, no third-party pixels — just opt-ins, pipeline events, webhook
+    outcomes and lead segments you can export to Brevo.
+  </p>
+
+  <div class="stats">
+    <div class="stat"><b>{activeLeads}</b><span>Active leads</span></div>
+    <div class="stat"><b>{newLeads7d}</b><span>New in 7 days</span></div>
+    <div class="stat"><b>{unsubscribed}</b><span>Unsubscribed</span></div>
+    <div class="stat"><b>{eventCount.get('purchase.paddle') ?? 0}</b><span>Paddle sales (30d)</span></div>
+  </div>
+
+  <h2 class="mt">Lead nurture</h2>
+  <div class="card">
+    <p style="margin-top:0">
+      Automatic follow-ups: <strong>day 2</strong> (one useful next step) and <strong>day 7</strong> (distribution
+      advice + soft product link). Every email carries a signed one-click unsubscribe link. A lead only moves to
+      the next stage after a successful send, so failures retry next run.
+    </p>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table>
+        <thead><tr><th>Stage</th><th>Leads</th></tr></thead>
+        <tbody>
+          {[0, 1, 2].map((stage) => (
+            <tr>
+              <td>{stageLabel[stage]}</td>
+              <td><strong>{stageCount.get(stage) ?? 0}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="/api/cron/nurture?limit=50" style="margin:0">
+      <button class="btn small" type="submit">Run nurture now</button>
+    </form>
+    <p class="muted small" style="margin:10px 0 0">
+      Batch limit is 50 per run. The scheduled GitHub Action calls this automatically once
+      <code>MAINTENANCE_TOKEN</code> is set; see the audit §10.
+    </p>
+  </div>
+
+  <h2 class="mt">Segments</h2>
+  <p class="muted small">Export a segment as CSV, then import it into Brevo if you want a one-off broadcast.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Source</th><th>Leads</th><th>Unsubscribed</th><th>Export</th></tr></thead>
+      <tbody>
+        {segments.map((row) => (
+          <tr>
+            <td><code>{row.source}</code></td>
+            <td>{row.total}</td>
+            <td>{row.unsubscribed}</td>
+            <td><a href={`${exportAll}&source=${encodeURIComponent(row.source)}`}>Download CSV</a></td>
+          </tr>
+        ))}
+        {segments.length === 0 && (
+          <tr><td colspan="4" class="muted">No leads captured yet.</td></tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:10px"><a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href={exportAll}>Export all active leads</a></p>
+
+  <h2 class="mt">Funnel (last 30 days)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Step</th><th>Event</th><th>Count</th></tr></thead>
+      <tbody>
+        {funnel.map(([label, name]) => (
+          <tr>
+            <td>{label}</td>
+            <td><code>{name}</code></td>
+            <td><strong>{eventCount.get(name) ?? 0}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="mt">Webhook automation</h2>
+  <p class="muted small">
+    Paddle is verified with <code>PADDLE_WEBHOOK_SECRET</code>. Paylead accepts a signed generic payload
+    (<code>PAYLEAD_WEBHOOK_SECRET</code>); if your plan cannot send webhooks, keep approving manually.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When (UTC)</th><th>Provider</th><th>Event</th><th>Status</th><th>Note</th></tr></thead>
+      <tbody>
+        {webhooks.map((row) => (
+          <tr>
+            <td class="nowrap">{when(row.created_at)}</td>
+            <td>{row.provider}</td>
+            <td><code>{row.event_type}</code></td>
+            <td><span class="badge {row.status === 'processed' ? 'active' : row.status === 'ignored' ? 'pending' : 'suspended'}">{row.status}</span></td>
+            <td class="muted small">{row.message || '—'}</td>
+          </tr>
+        ))}
+        {webhooks.length === 0 && (
+          <tr><td colspan="5" class="muted">No webhook events yet.</td></tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="mt">Paddle price mapping</h2>
+  <p class="muted small">
+    Webhooks match on <code>products.paddle_price_id</code> (or <code>custom_data.product_key</code>). Add the
+    <code>pri_…</code> id for each offer or Paddle purchases stay manual.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Product</th><th>Price id</th><th>Checkout URL</th></tr></thead>
+      <tbody>
+        {products.map((p) => (
+          <tr>
+            <td><code>{p.key}</code> — {p.title}</td>
+            <td>{p.paddle_price_id ? <code>{p.paddle_price_id}</code> : <span class="badge pending">missing</span>}</td>
+            <td>{p.paddle_url && !isPlaceholder(p.paddle_url) ? <span class="badge active">set</span> : <span class="badge pending">missing</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Portal>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .stat {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat b {
+    display: block;
+    font-family: 'Marcellus', serif;
+    font-size: 1.8rem;
+    color: var(--deep-forest);
+    line-height: 1.1;
+  }
+  .stat span { color: var(--muted); font-size: 0.85rem; }
+  .nowrap { white-space: nowrap; }
+</style>

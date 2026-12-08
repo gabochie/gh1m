@@ -1,0 +1,121 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { listAuditActions, listAuditLog } from '../../lib/db';
+
+const actor = Astro.locals.user;
+if (!actor) return Astro.redirect('/login');
+if (actor.role !== 'super_admin' && actor.role !== 'staff_admin') return new Response('Forbidden', { status: 403 });
+
+const q = String(Astro.url.searchParams.get('q') || '').trim();
+const action = String(Astro.url.searchParams.get('action') || '').trim();
+const daysParam = Astro.url.searchParams.get('days');
+const days = daysParam === '0' ? 0 : Number(daysParam || '30') || 30;
+
+const [rows, actions] = await Promise.all([
+  listAuditLog({ q: q || undefined, action: action || undefined, days, limit: 300 }),
+  listAuditActions(),
+]);
+
+const exportUrl = `/api/admin/export?type=audit&days=${days}${q ? `&q=${encodeURIComponent(q)}` : ''}${action ? `&action=${encodeURIComponent(action)}` : ''}`;
+const when = (s: number) => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 19);
+---
+<Portal title="Audit log" kind="admin">
+  <p class="muted">
+    Every grant, claim, suspension, cleanup, webhook and export is recorded here. Use the filters to trace
+    a buyer by email, product key, order reference or action.
+  </p>
+
+  <form method="get" class="filters card">
+    <label>
+      Search
+      <input type="search" name="q" value={q} placeholder="email, product, reference…" />
+    </label>
+    <label>
+      Action
+      <select name="action">
+        <option value="">All actions</option>
+        {actions.map((a) => <option value={a} selected={a === action}>{a}</option>)}
+      </select>
+    </label>
+    <label>
+      Window
+      <select name="days">
+        <option value="7" selected={days === 7}>Last 7 days</option>
+        <option value="30" selected={days === 30}>Last 30 days</option>
+        <option value="90" selected={days === 90}>Last 90 days</option>
+        <option value="365" selected={days === 365}>Last year</option>
+        <option value="0" selected={days === 0}>All time</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button class="btn small" type="submit">Filter</button>
+      <a class="btn small ghost" style="color:var(--deep-forest);border-color:var(--deep-forest)" href={exportUrl}>
+        Export CSV
+      </a>
+    </div>
+  </form>
+
+  <p class="muted small">
+    Showing <strong>{rows.length}</strong> event{rows.length === 1 ? '' : 's'}
+    {rows.length >= 300 ? ' (latest 300 — narrow the filters or export for more)' : ''}.
+  </p>
+
+  {rows.length === 0 ? (
+    <div class="card"><p style="margin:0" class="muted">No audit events match these filters.</p></div>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <td class="nowrap">{when(row.created_at)}</td>
+              <td>{row.actor_email || <span class="muted small">system</span>}</td>
+              <td><code>{row.action}</code></td>
+              <td>{row.target ? <code>{row.target}</code> : <span class="muted small">—</span>}</td>
+              <td class="meta">{row.meta || <span class="muted small">—</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Portal>
+
+<style>
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    align-items: end;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .filters label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--deep-forest);
+  }
+  .filters input,
+  .filters select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+  }
+  .filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nowrap { white-space: nowrap; }
+  .meta {
+    max-width: 380px;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>

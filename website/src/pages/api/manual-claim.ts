@@ -4,6 +4,7 @@ import {
   createManualClaim,
   ensureUser,
   getProduct,
+  trackEvent,
   upsertPendingGrant,
 } from '../../lib/db';
 import { sendClaimReceivedEmail, sendOwnerClaimEmail } from '../../lib/email';
@@ -72,6 +73,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     ]);
 
     logEvent('claim.created', { product: productKey, hasReference: true, amount });
+    await trackEvent('claim.requested', '/api/manual-claim', { product: productKey });
     return redirect(`/products/${productKey}?claim=received#manual`, 303);
   } catch (err) {
     logEvent('claim.create_error', { error: err instanceof Error ? err.message : 'unknown' });

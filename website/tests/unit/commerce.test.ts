@@ -10,6 +10,7 @@ function product(overrides: Partial<ProductRow> = {}): ProductRow {
     price_ghs: 100,
     paylead_url: 'https://gh1m.paylead.app/ssahia',
     paddle_url: null,
+    paddle_price_id: null,
     cover_url: null,
     r2_key: null,
     visible: 1,

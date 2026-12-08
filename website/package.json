@@ -25,7 +25,8 @@
     "db:seed:local": "wrangler d1 execute gh1m --local --file=db/seed.sql",
     "db:seed:remote": "wrangler d1 execute gh1m --remote --file=db/seed.sql",
     "db:local": "npm run db:migrate:local && npm run db:seed:local",
-    "db:remote": "npm run db:migrate:remote && npm run db:seed:remote"
+    "db:remote": "npm run db:migrate:remote && npm run db:seed:remote",
+    "backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup.ps1"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
