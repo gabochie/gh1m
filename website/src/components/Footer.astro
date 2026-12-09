@@ -42,13 +42,11 @@ const portalLinks = [
 
 const env = config() as unknown as Record<string, unknown>;
 
-/** Social links are hidden until a real URL is configured (no REPLACE_ME links). */
-function social(key: string, fallback: string): string | null {
+/** Social links are dummy by default. Replace REPLACE_ME, or set the matching env key. */
+function social(key: string, fallback: string): string {
   const v = env[key];
-  if (typeof v === 'string' && v.trim() !== '' && !v.trim().startsWith('[') && !v.includes('REPLACE_ME')) {
-    return v.trim();
-  }
-  return fallback.includes('REPLACE_ME') ? null : fallback;
+  if (typeof v === 'string' && v.trim() !== '' && !v.trim().startsWith('[')) return v.trim();
+  return fallback;
 }
 
 const socials = [

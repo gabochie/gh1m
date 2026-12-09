@@ -153,6 +153,9 @@ button.link { background: none; border: 0; color: var(--canopy); padding: 0; cur
 .exit-intent { position: fixed; inset: 0; background: rgba(6,30,26,.55); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
 .exit-intent[hidden] { display: none; }
 .exit-intent-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
+/* .btn.ghost is cream-on-dark; the card is white, so restore dark-on-light contrast. */
+.exit-intent .btn.ghost { color: var(--deep-forest); border-color: var(--deep-forest); }
+.exit-intent .btn.ghost:hover { color: var(--gold-dark); background: rgba(207, 181, 96, 0.12); }
 
 .math {
   display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
